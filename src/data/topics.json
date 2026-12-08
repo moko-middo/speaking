@@ -1,0 +1,1262 @@
+[
+ {
+  "id": "t001",
+  "type": "persuade",
+  "domain": "business",
+  "situation": "同僚が「新しい業務ソフトは高すぎる」と反対している。導入したほうがいいと説得して。",
+  "tone": "相手の心配を受け止めてから、数字で話す感じで",
+  "words": [
+   {
+    "en": "return on investment",
+    "ja": "投資対効果"
+   },
+   {
+    "en": "upfront cost",
+    "ja": "初期費用"
+   },
+   {
+    "en": "pay off",
+    "ja": "元が取れる"
+   }
+  ]
+ },
+ {
+  "id": "t002",
+  "type": "persuade",
+  "domain": "business",
+  "situation": "上司が「忙しい時期に新しい残業削減ルールは早すぎる」と言っている。今始めるべきだと説得して。",
+  "tone": "落ち着いて、上司に敬意をもって",
+  "words": [
+   {
+    "en": "workload",
+    "ja": "仕事量"
+   },
+   {
+    "en": "in the long run",
+    "ja": "長い目で見れば"
+   },
+   {
+    "en": "burnout",
+    "ja": "燃え尽き"
+   }
+  ]
+ },
+ {
+  "id": "t003",
+  "type": "persuade",
+  "domain": "business",
+  "situation": "取引先が納期を1週間延ばしたいと言ってきた。延ばさずに間に合わせる方法を試すよう説得して。",
+  "tone": "相手を責めず、一緒に解決する感じで",
+  "words": [
+   {
+    "en": "deadline",
+    "ja": "納期"
+   },
+   {
+    "en": "work around",
+    "ja": "工夫して乗り切る"
+   },
+   {
+    "en": "compromise",
+    "ja": "妥協・歩み寄り"
+   }
+  ]
+ },
+ {
+  "id": "t004",
+  "type": "persuade",
+  "domain": "business",
+  "situation": "経営陣が社員の副業解禁に慎重だ。解禁すべきだと説得して。",
+  "tone": "不安に先回りして答える感じで",
+  "words": [
+   {
+    "en": "side job",
+    "ja": "副業"
+   },
+   {
+    "en": "retain talent",
+    "ja": "人材をつなぎとめる"
+   },
+   {
+    "en": "conflict of interest",
+    "ja": "利益相反"
+   }
+  ]
+ },
+ {
+  "id": "t005",
+  "type": "persuade",
+  "domain": "business",
+  "situation": "後輩が、昇進の打診を「自信がない」と断ろうとしている。受けるよう説得して。",
+  "tone": "励ますけれど、押しつけない感じで",
+  "words": [
+   {
+    "en": "step out of your comfort zone",
+    "ja": "居心地のよい場所から出る"
+   },
+   {
+    "en": "take on",
+    "ja": "引き受ける"
+   },
+   {
+    "en": "growth opportunity",
+    "ja": "成長の機会"
+   }
+  ]
+ },
+ {
+  "id": "t006",
+  "type": "decline",
+  "domain": "business",
+  "situation": "大口の顧客が、通常の半額での契約を求めている。関係を壊さずに断って。",
+  "tone": "丁寧に、でもはっきりと",
+  "words": [
+   {
+    "en": "price point",
+    "ja": "価格帯"
+   },
+   {
+    "en": "sustainable",
+    "ja": "長く続けられる"
+   },
+   {
+    "en": "I'm afraid we can't",
+    "ja": "申し訳ないが、できかねる"
+   }
+  ]
+ },
+ {
+  "id": "t007",
+  "type": "decline",
+  "domain": "business",
+  "situation": "上司から、今週末の出張を急に頼まれた。家族の予定があって断りたい。",
+  "tone": "失礼にならないように、代わりの案も添えて",
+  "words": [
+   {
+    "en": "short notice",
+    "ja": "急な知らせ"
+   },
+   {
+    "en": "prior commitment",
+    "ja": "先約"
+   },
+   {
+    "en": "as an alternative",
+    "ja": "代わりに"
+   }
+  ]
+ },
+ {
+  "id": "t008",
+  "type": "decline",
+  "domain": "business",
+  "situation": "同僚が、自分の担当ではない仕事を引き継いでほしいと頼んできた。断りつつ、別の形で助けると伝えて。",
+  "tone": "相手の立場にも理解を示しながら",
+  "words": [
+   {
+    "en": "out of my scope",
+    "ja": "自分の担当範囲外"
+   },
+   {
+    "en": "take over",
+    "ja": "引き継ぐ"
+   },
+   {
+    "en": "point you to",
+    "ja": "～を紹介する・案内する"
+   }
+  ]
+ },
+ {
+  "id": "t009",
+  "type": "decline",
+  "domain": "business",
+  "situation": "社外の友人が、あなたの会社の未公開の情報を教えてほしいと言う。断って。",
+  "tone": "友人関係を大事にしつつ、きっぱりと",
+  "words": [
+   {
+    "en": "confidential",
+    "ja": "秘密の"
+   },
+   {
+    "en": "put me in a difficult position",
+    "ja": "私を困った立場にする"
+   },
+   {
+    "en": "respect",
+    "ja": "理解してほしい・尊重する"
+   }
+  ]
+ },
+ {
+  "id": "t010",
+  "type": "decline",
+  "domain": "business",
+  "situation": "部下が、有給を1か月まとめて取りたいと言ってきた。そのままは認められないと伝えて。",
+  "tone": "相手の気持ちを受け止めて、代案を出して",
+  "words": [
+   {
+    "en": "understand where you're coming from",
+    "ja": "あなたの気持ちはわかる"
+   },
+   {
+    "en": "cover for",
+    "ja": "代わりを務める"
+   },
+   {
+    "en": "split into",
+    "ja": "～に分ける"
+   }
+  ]
+ },
+ {
+  "id": "t011",
+  "type": "propose",
+  "domain": "business",
+  "situation": "会議が多すぎて、みんな疲れている。会議を減らす方法を提案して。",
+  "tone": "前向きに、すぐ試せる形で",
+  "words": [
+   {
+    "en": "cut down on",
+    "ja": "減らす"
+   },
+   {
+    "en": "agenda",
+    "ja": "議題"
+   },
+   {
+    "en": "asynchronous",
+    "ja": "同時でない（非同期の）"
+   }
+  ]
+ },
+ {
+  "id": "t012",
+  "type": "propose",
+  "domain": "business",
+  "situation": "新入社員が3か月でやめる傾向がある。定着させる仕組みを提案して。",
+  "tone": "原因を考えたうえで、具体的に",
+  "words": [
+   {
+    "en": "onboarding",
+    "ja": "受け入れ・研修"
+   },
+   {
+    "en": "turnover",
+    "ja": "離職"
+   },
+   {
+    "en": "mentor",
+    "ja": "相談役の先輩"
+   }
+  ]
+ },
+ {
+  "id": "t013",
+  "type": "propose",
+  "domain": "business",
+  "situation": "社内で情報共有がうまくいっていない。新しい仕組みを提案して。",
+  "tone": "現状の問題から話し始めて",
+  "words": [
+   {
+    "en": "silo",
+    "ja": "縦割り・孤立した部署"
+   },
+   {
+    "en": "transparency",
+    "ja": "見える化・透明性"
+   },
+   {
+    "en": "streamline",
+    "ja": "効率よくする"
+   }
+  ]
+ },
+ {
+  "id": "t014",
+  "type": "propose",
+  "domain": "business",
+  "situation": "来期の予算が2割減る。何を削って何を守るべきか提案して。",
+  "tone": "優先順位の理由をはっきりと",
+  "words": [
+   {
+    "en": "prioritize",
+    "ja": "優先する"
+   },
+   {
+    "en": "budget cut",
+    "ja": "予算削減"
+   },
+   {
+    "en": "non-negotiable",
+    "ja": "譲れない"
+   }
+  ]
+ },
+ {
+  "id": "t015",
+  "type": "propose",
+  "domain": "business",
+  "situation": "海外の取引先との時差で、働き方が苦しくなっている。時差を前提にした働き方を提案して。",
+  "tone": "現実的で、みんなが納得できる形で",
+  "words": [
+   {
+    "en": "time difference",
+    "ja": "時差"
+   },
+   {
+    "en": "overlap",
+    "ja": "重なる時間"
+   },
+   {
+    "en": "flexible hours",
+    "ja": "柔軟な勤務時間"
+   }
+  ]
+ },
+ {
+  "id": "t016",
+  "type": "complain",
+  "domain": "business",
+  "situation": "注文した部品が3回続けて遅れた。仕入れ先に、丁寧に、でも強く苦情を伝えて。",
+  "tone": "怒りすぎず、事実と影響を伝えて",
+  "words": [
+   {
+    "en": "repeatedly",
+    "ja": "何度も"
+   },
+   {
+    "en": "cause delays",
+    "ja": "遅れを引き起こす"
+   },
+   {
+    "en": "take immediate action",
+    "ja": "すぐに対応する"
+   }
+  ]
+ },
+ {
+  "id": "t017",
+  "type": "complain",
+  "domain": "business",
+  "situation": "ホテルの会議室を予約していたのに、当日別の団体が使っていた。フロントに伝えて。",
+  "tone": "冷静に、解決策を求めて",
+  "words": [
+   {
+    "en": "double-booked",
+    "ja": "二重に予約された"
+   },
+   {
+    "en": "compensation",
+    "ja": "埋め合わせ・補償"
+   },
+   {
+    "en": "resolve",
+    "ja": "解決する"
+   }
+  ]
+ },
+ {
+  "id": "t018",
+  "type": "complain",
+  "domain": "business",
+  "situation": "チームの人が、会議のたびに人の発言をさえぎる。本人に直接伝えて。",
+  "tone": "責めずに、でもあいまいにしない",
+  "words": [
+   {
+    "en": "interrupt",
+    "ja": "さえぎる"
+   },
+   {
+    "en": "come across as",
+    "ja": "～に見える・聞こえる"
+   },
+   {
+    "en": "constructive",
+    "ja": "前向きな"
+   }
+  ]
+ },
+ {
+  "id": "t019",
+  "type": "complain",
+  "domain": "business",
+  "situation": "外注したデザインが、頼んだ内容と大きく違う。業者に伝えて。",
+  "tone": "失望を伝えつつ、直す話に進めて",
+  "words": [
+   {
+    "en": "differ from",
+    "ja": "～と違う"
+   },
+   {
+    "en": "brief",
+    "ja": "依頼内容"
+   },
+   {
+    "en": "revise",
+    "ja": "直す"
+   }
+  ]
+ },
+ {
+  "id": "t020",
+  "type": "compare",
+  "domain": "business",
+  "situation": "新しいオフィスの候補が2つ。都心の小さな部屋と、郊外の広い部屋。どちらかを選んで説明して。",
+  "tone": "両方の良い点を認めたうえで選んで",
+  "words": [
+   {
+    "en": "commute",
+    "ja": "通勤"
+   },
+   {
+    "en": "square footage",
+    "ja": "広さ"
+   },
+   {
+    "en": "trade-off",
+    "ja": "何かを得て何かを失うこと"
+   }
+  ]
+ },
+ {
+  "id": "t021",
+  "type": "compare",
+  "domain": "business",
+  "situation": "採用で迷っている。経験豊富だが給与が高い人と、経験は浅いが伸びしろがある人。どちらを採るか。",
+  "tone": "基準をはっきりさせてから選んで",
+  "words": [
+   {
+    "en": "potential",
+    "ja": "伸びしろ"
+   },
+   {
+    "en": "salary expectation",
+    "ja": "希望給与"
+   },
+   {
+    "en": "long-term",
+    "ja": "長期的な"
+   }
+  ]
+ },
+ {
+  "id": "t022",
+  "type": "compare",
+  "domain": "business",
+  "situation": "自社でシステムを作るか、既製品を買うか。どちらがよいか。",
+  "tone": "コストと自由度を両方見て",
+  "words": [
+   {
+    "en": "in-house",
+    "ja": "社内の"
+   },
+   {
+    "en": "off-the-shelf",
+    "ja": "既製の"
+   },
+   {
+    "en": "customize",
+    "ja": "自分たち用に変える"
+   }
+  ]
+ },
+ {
+  "id": "t023",
+  "type": "compare",
+  "domain": "business",
+  "situation": "新製品を、不完全でも早く出すか、遅れても完成度を高めるか。どちらを選ぶ？",
+  "tone": "リスクを考えて選んで",
+  "words": [
+   {
+    "en": "launch",
+    "ja": "発売する"
+   },
+   {
+    "en": "polished",
+    "ja": "洗練された"
+   },
+   {
+    "en": "first-mover advantage",
+    "ja": "先に始める強み"
+   }
+  ]
+ },
+ {
+  "id": "t024",
+  "type": "compare",
+  "domain": "business",
+  "situation": "海外展開を、現地に子会社を作るか、現地の会社と組むか。どちらがよいか。",
+  "tone": "それぞれの不安も正直に",
+  "words": [
+   {
+    "en": "subsidiary",
+    "ja": "子会社"
+   },
+   {
+    "en": "partnership",
+    "ja": "提携"
+   },
+   {
+    "en": "local market",
+    "ja": "現地の市場"
+   }
+  ]
+ },
+ {
+  "id": "t025",
+  "type": "experience",
+  "domain": "business",
+  "situation": "仕事で大きな失敗をした経験と、そこから学んだことを話して。",
+  "tone": "順番に、そのとき何を感じたかも入れて",
+  "words": [
+   {
+    "en": "make a mistake",
+    "ja": "失敗をする"
+   },
+   {
+    "en": "take responsibility",
+    "ja": "責任をとる"
+   },
+   {
+    "en": "lesson",
+    "ja": "教訓"
+   }
+  ]
+ },
+ {
+  "id": "t026",
+  "type": "experience",
+  "domain": "business",
+  "situation": "意見が合わない人と一緒に仕事をした経験を話して。",
+  "tone": "どう乗り越えたかを中心に",
+  "words": [
+   {
+    "en": "disagree",
+    "ja": "意見が合わない"
+   },
+   {
+    "en": "common ground",
+    "ja": "共通点"
+   },
+   {
+    "en": "meet in the middle",
+    "ja": "歩み寄る"
+   }
+  ]
+ },
+ {
+  "id": "t027",
+  "type": "experience",
+  "domain": "business",
+  "situation": "短い期間で、新しいことを覚えなければならなかった経験を話して。",
+  "tone": "何が大変で、どう工夫したか",
+  "words": [
+   {
+    "en": "steep learning curve",
+    "ja": "急な学習曲線（覚えることが多い）"
+   },
+   {
+    "en": "pick up",
+    "ja": "身につける"
+   },
+   {
+    "en": "under pressure",
+    "ja": "プレッシャーの中で"
+   }
+  ]
+ },
+ {
+  "id": "t028",
+  "type": "experience",
+  "domain": "business",
+  "situation": "誰かに助けられて、仕事がうまくいった経験を話して。",
+  "tone": "その人への感謝が伝わるように",
+  "words": [
+   {
+    "en": "go out of one's way",
+    "ja": "わざわざ力を貸す"
+   },
+   {
+    "en": "turn around",
+    "ja": "好転させる"
+   },
+   {
+    "en": "grateful",
+    "ja": "ありがたい"
+   }
+  ]
+ },
+ {
+  "id": "t029",
+  "type": "experience",
+  "domain": "business",
+  "situation": "仕事で、難しい決断をした経験を話して。",
+  "tone": "迷った点と、決めた理由を",
+  "words": [
+   {
+    "en": "weigh",
+    "ja": "比べて考える"
+   },
+   {
+    "en": "make a call",
+    "ja": "決断する"
+   },
+   {
+    "en": "in hindsight",
+    "ja": "あとから考えると"
+   }
+  ]
+ },
+ {
+  "id": "t030",
+  "type": "experience",
+  "domain": "business",
+  "situation": "仕事でいちばん誇りに思っていることを話して。",
+  "tone": "具体的な場面を思い浮かべて",
+  "words": [
+   {
+    "en": "accomplishment",
+    "ja": "成し遂げたこと"
+   },
+   {
+    "en": "stand out",
+    "ja": "際立つ"
+   },
+   {
+    "en": "take pride in",
+    "ja": "～を誇りに思う"
+   }
+  ]
+ },
+ {
+  "id": "t031",
+  "type": "opinion",
+  "domain": "business",
+  "situation": "AIが多くの仕事を代わりにやるようになったら、人間の価値はどこにあるか。あなたの考えを話して。",
+  "tone": "自分の立場を決めて話す",
+  "words": [
+   {
+    "en": "replace",
+    "ja": "置き換える"
+   },
+   {
+    "en": "creativity",
+    "ja": "創造性"
+   },
+   {
+    "en": "irreplaceable",
+    "ja": "代わりがきかない"
+   }
+  ]
+ },
+ {
+  "id": "t032",
+  "type": "opinion",
+  "domain": "business",
+  "situation": "会社は、社員の「成果」と「努力」のどちらを評価すべきか。",
+  "tone": "どちらかに寄せて、反対側にも触れて",
+  "words": [
+   {
+    "en": "outcome",
+    "ja": "成果"
+   },
+   {
+    "en": "effort",
+    "ja": "努力"
+   },
+   {
+    "en": "fair",
+    "ja": "公平な"
+   }
+  ]
+ },
+ {
+  "id": "t033",
+  "type": "opinion",
+  "domain": "business",
+  "situation": "リモートワークは、新人の成長に向いているか。",
+  "tone": "経験がなくても、想像して話して",
+  "words": [
+   {
+    "en": "hands-on",
+    "ja": "実地の"
+   },
+   {
+    "en": "on-the-job training",
+    "ja": "実務での訓練"
+   },
+   {
+    "en": "supervision",
+    "ja": "指導・見守り"
+   }
+  ]
+ },
+ {
+  "id": "t034",
+  "type": "opinion",
+  "domain": "business",
+  "situation": "失敗した社員に、会社はどう接するべきか。",
+  "tone": "理想と現実の両方を考えて",
+  "words": [
+   {
+    "en": "blame",
+    "ja": "責める"
+   },
+   {
+    "en": "psychological safety",
+    "ja": "心理的安全性"
+   },
+   {
+    "en": "learn from",
+    "ja": "～から学ぶ"
+   }
+  ]
+ },
+ {
+  "id": "t035",
+  "type": "opinion",
+  "domain": "business",
+  "situation": "「仕事とプライベートを分ける」という考え方は、これからも必要か。",
+  "tone": "自分の生活を例に",
+  "words": [
+   {
+    "en": "work-life balance",
+    "ja": "仕事と生活の両立"
+   },
+   {
+    "en": "blur",
+    "ja": "ぼやける"
+   },
+   {
+    "en": "boundary",
+    "ja": "境界線"
+   }
+  ]
+ },
+ {
+  "id": "t036",
+  "type": "opinion",
+  "domain": "business",
+  "situation": "年功序列（年齢や勤続年数で昇進が決まる仕組み）はなくすべきか。",
+  "tone": "賛成か反対か、はっきりと",
+  "words": [
+   {
+    "en": "seniority",
+    "ja": "年功"
+   },
+   {
+    "en": "merit-based",
+    "ja": "実力による"
+   },
+   {
+    "en": "motivation",
+    "ja": "やる気"
+   }
+  ]
+ },
+ {
+  "id": "t037",
+  "type": "persuade",
+  "domain": "social",
+  "situation": "友人が「お金は貯金だけで十分。投資は怖い」と言う。少額から始めるよう説得して。",
+  "tone": "相手の不安を笑わずに",
+  "words": [
+   {
+    "en": "invest",
+    "ja": "投資する"
+   },
+   {
+    "en": "inflation",
+    "ja": "物価上昇"
+   },
+   {
+    "en": "risk tolerance",
+    "ja": "リスクに耐えられる度合い"
+   }
+  ]
+ },
+ {
+  "id": "t038",
+  "type": "persuade",
+  "domain": "social",
+  "situation": "家族が、使わない物をなかなか手放さない。手放すよう説得して。",
+  "tone": "気持ちに寄り添って",
+  "words": [
+   {
+    "en": "declutter",
+    "ja": "不要な物を片づける"
+   },
+   {
+    "en": "sentimental value",
+    "ja": "思い出としての価値"
+   },
+   {
+    "en": "let go of",
+    "ja": "手放す"
+   }
+  ]
+ },
+ {
+  "id": "t039",
+  "type": "persuade",
+  "domain": "social",
+  "situation": "友人が、地元に残るか、東京に出て挑戦するか迷っている。挑戦するよう背中を押して。",
+  "tone": "無責任にならないように",
+  "words": [
+   {
+    "en": "take a leap",
+    "ja": "思い切って飛び込む"
+   },
+   {
+    "en": "regret",
+    "ja": "後悔"
+   },
+   {
+    "en": "support system",
+    "ja": "支えてくれる人たち"
+   }
+  ]
+ },
+ {
+  "id": "t040",
+  "type": "decline",
+  "domain": "social",
+  "situation": "親しい友人に「お金を貸してほしい」と頼まれた。友情を保ちながら断って。",
+  "tone": "正直に、でも傷つけないように",
+  "words": [
+   {
+    "en": "lend",
+    "ja": "貸す"
+   },
+   {
+    "en": "strain",
+    "ja": "関係に負担をかける"
+   },
+   {
+    "en": "as a friend",
+    "ja": "友だちとして"
+   }
+  ]
+ },
+ {
+  "id": "t041",
+  "type": "decline",
+  "domain": "social",
+  "situation": "近所の人から、町内会の役員を引き受けてほしいと頼まれた。断って。",
+  "tone": "感謝を伝えてから",
+  "words": [
+   {
+    "en": "neighborhood association",
+    "ja": "町内会"
+   },
+   {
+    "en": "take on a role",
+    "ja": "役を引き受ける"
+   },
+   {
+    "en": "stretched thin",
+    "ja": "手いっぱいで余裕がない"
+   }
+  ]
+ },
+ {
+  "id": "t042",
+  "type": "propose",
+  "domain": "social",
+  "situation": "町に空き家が増えている。どう活用するか提案して。",
+  "tone": "現実的に、誰が得をするかも",
+  "words": [
+   {
+    "en": "vacant house",
+    "ja": "空き家"
+   },
+   {
+    "en": "revitalize",
+    "ja": "活気を取り戻す"
+   },
+   {
+    "en": "community",
+    "ja": "地域社会"
+   }
+  ]
+ },
+ {
+  "id": "t043",
+  "type": "propose",
+  "domain": "social",
+  "situation": "地域の祭りに若い人が来なくなった。若者を呼ぶ方法を提案して。",
+  "tone": "相手の立場で考えて",
+  "words": [
+   {
+    "en": "appeal to",
+    "ja": "～の心をひく"
+   },
+   {
+    "en": "tradition",
+    "ja": "伝統"
+   },
+   {
+    "en": "get involved",
+    "ja": "関わる"
+   }
+  ]
+ },
+ {
+  "id": "t044",
+  "type": "propose",
+  "domain": "social",
+  "situation": "自分の住む地域の公共交通を、もっと使いやすくする方法を提案して。",
+  "tone": "実際の困りごとから",
+  "words": [
+   {
+    "en": "public transportation",
+    "ja": "公共交通"
+   },
+   {
+    "en": "inconvenient",
+    "ja": "不便な"
+   },
+   {
+    "en": "frequency",
+    "ja": "本数・頻度"
+   }
+  ]
+ },
+ {
+  "id": "t045",
+  "type": "complain",
+  "domain": "social",
+  "situation": "隣の部屋の騒音が毎晩続いている。管理会社に伝えて。",
+  "tone": "事実を整理して、冷静に",
+  "words": [
+   {
+    "en": "noise complaint",
+    "ja": "騒音の苦情"
+   },
+   {
+    "en": "disturb",
+    "ja": "邪魔をする"
+   },
+   {
+    "en": "take action",
+    "ja": "対処する"
+   }
+  ]
+ },
+ {
+  "id": "t046",
+  "type": "complain",
+  "domain": "social",
+  "situation": "レストランで、頼んだものと違う料理が出てきた。しかも店員の態度もよくなかった。店長に伝えて。",
+  "tone": "落ち着いて、でも黙らずに",
+  "words": [
+   {
+    "en": "order",
+    "ja": "注文"
+   },
+   {
+    "en": "rude",
+    "ja": "失礼な"
+   },
+   {
+    "en": "make it right",
+    "ja": "正しく直す"
+   }
+  ]
+ },
+ {
+  "id": "t047",
+  "type": "compare",
+  "domain": "social",
+  "situation": "現金払いが中心の社会と、キャッシュレスが中心の社会。どちらが良いか。",
+  "tone": "便利さ以外の面も考えて",
+  "words": [
+   {
+    "en": "cashless",
+    "ja": "キャッシュレス"
+   },
+   {
+    "en": "privacy",
+    "ja": "プライバシー"
+   },
+   {
+    "en": "digital divide",
+    "ja": "デジタルを使える人と使えない人の差"
+   }
+  ]
+ },
+ {
+  "id": "t048",
+  "type": "compare",
+  "domain": "social",
+  "situation": "大都市で暮らすか、小さな町で暮らすか。どちらを選ぶか。",
+  "tone": "自分の価値観を言葉にして",
+  "words": [
+   {
+    "en": "opportunity",
+    "ja": "機会"
+   },
+   {
+    "en": "cost of living",
+    "ja": "生活費"
+   },
+   {
+    "en": "sense of community",
+    "ja": "地域とのつながり"
+   }
+  ]
+ },
+ {
+  "id": "t049",
+  "type": "compare",
+  "domain": "social",
+  "situation": "子育てで、のびのび育てることと、厳しくしつけること。どちらを大事にするか。",
+  "tone": "経験や考えをもとに",
+  "words": [
+   {
+    "en": "discipline",
+    "ja": "しつけ"
+   },
+   {
+    "en": "independence",
+    "ja": "自立"
+   },
+   {
+    "en": "strike a balance",
+    "ja": "バランスをとる"
+   }
+  ]
+ },
+ {
+  "id": "t050",
+  "type": "experience",
+  "domain": "social",
+  "situation": "子どもの頃の思い出で、今の自分に影響しているものを話して。",
+  "tone": "場面を具体的に",
+  "words": [
+   {
+    "en": "upbringing",
+    "ja": "育ち"
+   },
+   {
+    "en": "shape",
+    "ja": "形づくる"
+   },
+   {
+    "en": "stick with me",
+    "ja": "ずっと心に残る"
+   }
+  ]
+ },
+ {
+  "id": "t051",
+  "type": "experience",
+  "domain": "social",
+  "situation": "初めての土地や、初めての国に行ったときの経験を話して。",
+  "tone": "驚いたことを中心に",
+  "words": [
+   {
+    "en": "culture shock",
+    "ja": "文化の違いによる驚き"
+   },
+   {
+    "en": "unfamiliar",
+    "ja": "なじみのない"
+   },
+   {
+    "en": "broaden one's horizons",
+    "ja": "視野を広げる"
+   }
+  ]
+ },
+ {
+  "id": "t052",
+  "type": "experience",
+  "domain": "social",
+  "situation": "人に言われた一言で、考え方が変わった経験を話して。",
+  "tone": "その前と後の違いを",
+  "words": [
+   {
+    "en": "change my perspective",
+    "ja": "考え方を変える"
+   },
+   {
+    "en": "stay with me",
+    "ja": "心に残る"
+   },
+   {
+    "en": "realize",
+    "ja": "気づく"
+   }
+  ]
+ },
+ {
+  "id": "t053",
+  "type": "experience",
+  "domain": "social",
+  "situation": "何かをあきらめた経験と、そのときの気持ちを話して。",
+  "tone": "正直に、今どう思うかも",
+  "words": [
+   {
+    "en": "give up on",
+    "ja": "あきらめる"
+   },
+   {
+    "en": "let go",
+    "ja": "手放す"
+   },
+   {
+    "en": "come to terms with",
+    "ja": "受け入れる"
+   }
+  ]
+ },
+ {
+  "id": "t054",
+  "type": "experience",
+  "domain": "social",
+  "situation": "自分とまったく違う考えの人と話して、学んだことを話して。",
+  "tone": "相手の考えも公平に",
+  "words": [
+   {
+    "en": "opposing view",
+    "ja": "反対の意見"
+   },
+   {
+    "en": "open-minded",
+    "ja": "心が広い"
+   },
+   {
+    "en": "see it from their side",
+    "ja": "相手の立場で見る"
+   }
+  ]
+ },
+ {
+  "id": "t055",
+  "type": "opinion",
+  "domain": "social",
+  "situation": "週4日勤務は、社会に広まるべきか。",
+  "tone": "経済と暮らしの両面で",
+  "words": [
+   {
+    "en": "productivity",
+    "ja": "生産性"
+   },
+   {
+    "en": "economy",
+    "ja": "経済"
+   },
+   {
+    "en": "leisure time",
+    "ja": "自由な時間"
+   }
+  ]
+ },
+ {
+  "id": "t056",
+  "type": "opinion",
+  "domain": "social",
+  "situation": "観光客が増えすぎた町は、観光客の数に制限をかけてよいか。",
+  "tone": "住民と観光客、両方の立場で",
+  "words": [
+   {
+    "en": "overtourism",
+    "ja": "観光客の集中しすぎ"
+   },
+   {
+    "en": "restrict",
+    "ja": "制限する"
+   },
+   {
+    "en": "local residents",
+    "ja": "地元の住民"
+   }
+  ]
+ },
+ {
+  "id": "t057",
+  "type": "opinion",
+  "domain": "social",
+  "situation": "SNSで誰もが発信できる社会は、良い社会か。",
+  "tone": "良い面と悪い面を比べて",
+  "words": [
+   {
+    "en": "misinformation",
+    "ja": "誤った情報"
+   },
+   {
+    "en": "freedom of expression",
+    "ja": "表現の自由"
+   },
+   {
+    "en": "echo chamber",
+    "ja": "似た意見ばかりが集まる場"
+   }
+  ]
+ },
+ {
+  "id": "t058",
+  "type": "opinion",
+  "domain": "social",
+  "situation": "「努力すれば報われる」は本当か。",
+  "tone": "自分の経験を例にしてもよい",
+  "words": [
+   {
+    "en": "reward",
+    "ja": "報いる"
+   },
+   {
+    "en": "luck",
+    "ja": "運"
+   },
+   {
+    "en": "environment",
+    "ja": "環境"
+   }
+  ]
+ },
+ {
+  "id": "t059",
+  "type": "opinion",
+  "domain": "social",
+  "situation": "自分の時間を増やすために、お金を使うのはよいことか。（家事代行など）",
+  "tone": "価値観をはっきりと",
+  "words": [
+   {
+    "en": "outsource",
+    "ja": "外に任せる"
+   },
+   {
+    "en": "worth it",
+    "ja": "それだけの価値がある"
+   },
+   {
+    "en": "priorities",
+    "ja": "優先順位"
+   }
+  ]
+ },
+ {
+  "id": "t060",
+  "type": "opinion",
+  "domain": "social",
+  "situation": "未来の世代のために、今の世代はどこまで我慢すべきか。",
+  "tone": "具体的な例を1つ決めて",
+  "words": [
+   {
+    "en": "sacrifice",
+    "ja": "犠牲にする"
+   },
+   {
+    "en": "sustainable",
+    "ja": "持続可能な"
+   },
+   {
+    "en": "generation",
+    "ja": "世代"
+   }
+  ]
+ }
+]
