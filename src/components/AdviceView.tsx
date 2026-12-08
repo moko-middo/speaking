@@ -1,11 +1,13 @@
 import { TIP_LABEL, type Advice, type Drafts } from '../lib/advice'
 import { markChanges } from '../lib/diff'
+import { RANKS } from '../lib/ranks'
+import type { RankUp } from '../lib/records'
 import { SLOTS, SLOT_LABEL } from '../lib/topics'
 
-type Props = { advice: Advice; drafts: Drafts; streaming?: boolean }
+type Props = { advice: Advice; drafts: Drafts; streaming?: boolean; rankUps?: RankUp[] }
 
 // 自分の答え → 少しだけ直したもの（直した単語に印）、そのあとに3種類のアドバイス
-export default function AdviceView({ advice, drafts, streaming }: Props) {
+export default function AdviceView({ advice, drafts, streaming, rankUps }: Props) {
   const slots = SLOTS.filter((s) => advice.revised[s]?.trim())
   const nothingYet = !advice.improved_en && slots.length === 0 && advice.tips.length === 0
 
@@ -15,6 +17,17 @@ export default function AdviceView({ advice, drafts, streaming }: Props) {
         <p className="thinking">
           あなたの答えを読んでいます<span className="dots" />
         </p>
+      )}
+
+      {rankUps && rankUps.length > 0 && (
+        <section className="advice-box rankup">
+          {rankUps.map((u) => (
+            <p key={u.cardId}>
+              {RANKS[u.from].icon} → {RANKS[u.to].icon} <b>{u.expression}</b> が使えました！
+              {u.to === RANKS.length - 1 && '（すみれ組になりました🎉）'}
+            </p>
+          ))}
+        </section>
       )}
 
       {advice.improved_en && (

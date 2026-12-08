@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { RANKS } from './lib/ranks'
 import Practice from './components/Practice'
 import Settings from './components/Settings'
+import Speeches from './components/Speeches'
+import Cards from './components/Cards'
 
 type Tab = 'practice' | 'speeches' | 'cards' | 'settings'
 
@@ -22,20 +23,8 @@ export default function App() {
           <p>1つの話題について、長く話し続ける練習</p>
         </header>
         {tab === 'practice' && <Practice />}
-        {tab === 'speeches' && <p>スピーチ集（これから作ります）</p>}
-        {tab === 'cards' && (
-          <div>
-            <h2>表現カード</h2>
-            <ul className="ranks">
-              {RANKS.map((r) => (
-                <li key={r.name}>
-                  <span className="rank-icon">{r.icon}</span> {r.name}
-                  {r.note && <small>（{r.note}）</small>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {tab === 'speeches' && <Speeches />}
+        {tab === 'cards' && <Cards />}
         {tab === 'settings' && <Settings />}
       </main>
       <nav className="tabbar">

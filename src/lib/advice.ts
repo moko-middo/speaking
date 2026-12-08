@@ -1,4 +1,5 @@
 import { callGemini, GeminiError } from './gemini'
+import type { RankUp } from './records'
 import { SLOTS, SLOT_LABEL, TYPE_LABEL, type Slot, type Topic } from './topics'
 
 export type Drafts = Record<Slot, string>
@@ -27,9 +28,13 @@ export type Advice = {
   tips: Tip[]
   improved_en: string // 前より良くなった点（1回目は空）
   improved_ja: string
+  used: string[] // 育て中のカードのうち、自分から使えたもの（カードのID）
 }
 
-export type Attempt = { drafts: Drafts; advice: Advice }
+export type Attempt = { drafts: Drafts; advice: Advice; rankUps?: RankUp[] }
+
+// 判定してもらうカード（Geminiには短い番号 k1, k2… で見せる）
+export type CardRef = { id: string; expression: string }
 
 function showDrafts(d: Drafts) {
   return SLOTS.map((s) => `[${s}] ${d[s].trim() || '(empty)'}`).join('\n')
@@ -37,7 +42,7 @@ function showDrafts(d: Drafts) {
 
 const TIP_FIELDS = ['expression', 'meaning_ja', 'why_en', 'why_ja', 'example_en', 'example_ja'] as const
 
-function buildPrompt(topic: Topic, drafts: Drafts, history: Attempt[]) {
+function buildPrompt(topic: Topic, drafts: Drafts, history: Attempt[], cards: CardRef[]) {
   const prev = history[history.length - 1]
   const givenTips = history.flatMap((a) => a.advice.tips.map((t) => t.expression))
   const tipBlock = (kind: TipKind) => `@@TIP ${kind}
@@ -60,8 +65,12 @@ The answer has 4 parts: ${SLOTS.map((s) => `${s} (${SLOT_LABEL[s]})`).join(', ')
 # The learner's answer (attempt ${history.length + 1})
 ${showDrafts(drafts)}
 ${prev ? `\n# The learner's previous attempt\n${showDrafts(prev.drafts)}\n` : ''}
+${cards.length ? `\n# Expressions the learner is practicing (from earlier lessons)\n${cards.map((c, i) => `k${i + 1}: ${c.expression}`).join('\n')}\n` : ''}
 # What to write
-A. ${prev
+${cards.length ? `0. USED: which practicing expressions did the learner use naturally in THEIR OWN answer above?
+   A small change of form is OK (tense, plural, etc.). For "A → B / C" items, using B or C counts.
+   Do not count it if the meaning or use is wrong. Write the numbers like "k1, k3", or "none".
+` : ''}A. ${prev
     ? 'IMPROVED: compare with the previous attempt. Say concretely what got better, in 1-3 easy English sentences, then a natural Japanese translation. Be warm and specific.'
     : '(skip the IMPROVED blocks: this is the first attempt)'}
 B. REVISED: for each part, the learner's OWN answer, only lightly corrected.
@@ -84,7 +93,7 @@ C. Exactly 3 tips, one of each kind, in this order. Each tip must be only ONE sm
    based on the learner's idea. example_ja = its Japanese translation.
 
 # Output format (plain text, NOT JSON, no markdown). Use exactly these markers, each on its own line:
-${prev ? '@@IMPROVED_EN\n...\n@@IMPROVED_JA\n...\n' : ''}@@REVISED opinion
+${cards.length ? '@@USED\n...\n' : ''}${prev ? '@@IMPROVED_EN\n...\n@@IMPROVED_JA\n...\n' : ''}@@REVISED opinion
 ...
 @@REVISED reason
 ...
@@ -99,12 +108,13 @@ Write Japanese in natural, plain Japanese.`
 }
 
 // 途中まで届いた文章からでも、読めるところまで取り出す
-export function parseAdvice(text: string): Advice {
+export function parseAdvice(text: string, cards: CardRef[] = []): Advice {
   const advice: Advice = {
     revised: { opinion: '', reason: '', example: '', summary: '' },
     tips: [],
     improved_en: '',
     improved_ja: '',
+    used: [],
   }
   const blocks = text.split(/^@@/m).slice(1)
   for (const block of blocks) {
@@ -112,7 +122,11 @@ export function parseAdvice(text: string): Advice {
     const header = (nl < 0 ? block : block.slice(0, nl)).trim()
     const content = nl < 0 ? '' : block.slice(nl + 1).trim()
     const [name, arg] = header.split(/\s+/)
-    if (name === 'IMPROVED_EN') advice.improved_en = content
+    if (name === 'USED') {
+      advice.used = [...content.matchAll(/k(\d+)/g)]
+        .map((m) => cards[Number(m[1]) - 1]?.id)
+        .filter((id): id is string => !!id)
+    } else if (name === 'IMPROVED_EN') advice.improved_en = content
     else if (name === 'IMPROVED_JA') advice.improved_ja = content
     else if (name === 'REVISED' && (SLOTS as readonly string[]).includes(arg)) {
       advice.revised[arg as Slot] = content
@@ -137,10 +151,11 @@ export async function getAdvice(
   topic: Topic,
   drafts: Drafts,
   history: Attempt[],
+  cards: CardRef[],
   onText: (soFar: string) => void,
 ): Promise<Advice> {
-  const text = await callGemini(buildPrompt(topic, drafts, history), { onText })
-  const advice = parseAdvice(text)
+  const text = await callGemini(buildPrompt(topic, drafts, history, cards), { onText })
+  const advice = parseAdvice(text, cards)
   if (!SLOTS.some((s) => advice.revised[s]) && advice.tips.length === 0) {
     throw new GeminiError('Geminiの返事を読み取れませんでした。もう一度送ってください。')
   }
