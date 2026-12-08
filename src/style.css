@@ -50,3 +50,30 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padd
 .app-header { margin-bottom: 14px; }
 .app-header h1 { font-size: 20px; margin: 0; color: var(--accent); }
 .app-header p { margin: 0; font-size: 13px; color: #777; }
+.advice-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+.advice-box h3 { margin: 0 0 6px; font-size: 16px; }
+.advice-box.improved { background: #fff8e1; }
+.en { margin: 2px 0; }
+.ja { margin: 2px 0 8px; color: #666; font-size: 14px; }
+.legend { font-size: 12px; color: #888; margin: 0 0 6px; }
+mark { background: #d7efe6; color: inherit; border-radius: 3px; padding: 0 2px; }
+.revised { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 6px; }
+.revised h4 { margin: 0; font-size: 13px; color: var(--accent); }
+.mine { margin: 2px 0; color: #999; font-size: 13px; }
+.tip { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 8px; }
+.expression { font-weight: bold; font-size: 17px; margin: 0 0 4px; color: var(--accent); }
+.expression small { font-weight: normal; color: #777; font-size: 13px; margin-left: 4px; }
+.example { background: #f6f1e3; border-radius: 8px; padding: 6px 10px; margin: 4px 0; }
+.example span { display: block; }
+.example .ja { margin: 0; }
+.actions { display: flex; gap: 10px; margin: 10px 0; }
+.actions button { flex: 1; }
+.secondary { border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 12px; padding: 14px; font-size: 16px; font-weight: bold; }
+.prev { margin-bottom: 14px; }
+.prev summary { color: var(--accent); font-size: 14px; padding: 6px 0; }
+.error { color: #b3261e; font-size: 14px; }
+.done { text-align: center; padding-top: 40px; }
+.big { font-size: 24px; font-weight: bold; }
+.small { font-size: 14px; }
+.settings input { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; }
+details summary { cursor: pointer; }

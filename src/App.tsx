@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { RANKS } from './lib/ranks'
 import Practice from './components/Practice'
+import Settings from './components/Settings'
 
 type Tab = 'practice' | 'speeches' | 'cards' | 'settings'
 
@@ -35,7 +36,7 @@ export default function App() {
             </ul>
           </div>
         )}
-        {tab === 'settings' && <p>設定（これから作ります）</p>}
+        {tab === 'settings' && <Settings />}
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (

@@ -1,31 +1,45 @@
 import { useEffect, useState } from 'react'
+import { getAdvice, type Attempt, type Drafts } from '../lib/advice'
+import { finishSpeech } from '../lib/records'
 import { load, save } from '../lib/storage'
 import {
-  SLOTS, SLOT_LABEL, TOPICS, TYPE_LABEL, hintsFor, randomTopic,
-  type Slot, type Topic,
+  SLOTS, SLOT_LABEL, TOPICS, TYPE_LABEL, hintsFor, randomTopic, type Slot, type Topic,
 } from '../lib/topics'
+import AdviceView from './AdviceView'
 
-type Drafts = Record<Slot, string>
 const EMPTY: Drafts = { opinion: '', reason: '', example: '', summary: '' }
 const KEY = 'speaking.practice'
 
-// attempt：このお題で何回送信したか。1回目は自力で話すので、単語のヒントは出さない
-type Saved = { topicId: string; drafts: Drafts; attempt?: number }
+// writing：話している / advice：アドバイスを読んでいる / done：完成した
+type Phase = 'writing' | 'advice' | 'done'
+type State = { topic: Topic; drafts: Drafts; history: Attempt[]; phase: Phase }
+type Saved = { topicId: string; drafts: Drafts; history?: Attempt[]; phase?: Phase }
 
-function initial(): { topic: Topic; drafts: Drafts; attempt: number } {
+const fresh = (excludeId?: string): State => ({
+  topic: randomTopic(excludeId), drafts: EMPTY, history: [], phase: 'writing',
+})
+
+function initial(): State {
   const s = load<Saved | null>(KEY, null)
   const topic = s && TOPICS.find((t) => t.id === s.topicId)
-  if (s && topic) return { topic, drafts: { ...EMPTY, ...s.drafts }, attempt: s.attempt ?? 0 }
-  return { topic: randomTopic(), drafts: EMPTY, attempt: 0 }
+  if (!s || !topic || s.phase === 'done') return fresh(s?.topicId)
+  return { topic, drafts: { ...EMPTY, ...s.drafts }, history: s.history ?? [], phase: s.phase ?? 'writing' }
 }
 
 export default function Practice() {
   const [state, setState] = useState(initial)
-  const { topic, drafts, attempt } = state
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const { topic, drafts, history, phase } = state
+  const last = history[history.length - 1]
 
   useEffect(() => {
-    save<Saved>(KEY, { topicId: topic.id, drafts, attempt })
-  }, [topic.id, drafts, attempt])
+    save<Saved>(KEY, { topicId: topic.id, drafts, history, phase })
+  }, [topic.id, drafts, history, phase])
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [phase])
 
   const setDraft = (slot: Slot, text: string) =>
     setState((s) => ({ ...s, drafts: { ...s.drafts, [slot]: text } }))
@@ -36,12 +50,45 @@ export default function Practice() {
   }
 
   const skip = () => {
-    const filled = SLOTS.some((s) => drafts[s].trim())
-    if (filled && !confirm('入力した内容は消えます。別のお題にしますか？')) return
-    setState({ topic: randomTopic(topic.id), drafts: EMPTY, attempt: 0 })
+    const started = history.length > 0 || SLOTS.some((s) => drafts[s].trim())
+    if (started && !confirm('このお題の内容は消えます。別のお題にしますか？')) return
+    setError('')
+    setState(fresh(topic.id))
+  }
+
+  const send = async () => {
+    setLoading(true)
+    setError('')
+    try {
+      const advice = await getAdvice(topic, drafts, history)
+      setState((s) => ({ ...s, history: [...s.history, { drafts: s.drafts, advice }], phase: 'advice' }))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const again = () => setState((s) => ({ ...s, drafts: EMPTY, phase: 'writing' }))
+
+  const finish = () => {
+    finishSpeech(topic.id, history.length, last.advice.revised, last.drafts, history.flatMap((a) => a.advice.tips))
+    setState((s) => ({ ...s, phase: 'done' }))
   }
 
   const hasText = SLOTS.some((s) => drafts[s].trim())
+
+  if (phase === 'done') {
+    return (
+      <div className="practice done">
+        <p className="big">🎉 完成しました！</p>
+        <p>スピーチは「スピーチ集」に、もらった表現は「表現カード」に入れました。</p>
+        <button className="primary" onClick={() => setState(fresh(topic.id))}>
+          次のお題へ
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div className="practice">
@@ -49,10 +96,11 @@ export default function Practice() {
         <div className="badges">
           <span className="badge">{topic.domain === 'business' ? '仕事' : '社会・暮らし'}</span>
           <span className="badge">{TYPE_LABEL[topic.type]}</span>
+          {history.length > 0 && <span className="badge">{history.length + (phase === 'writing' ? 1 : 0)}回目</span>}
         </div>
         <p className="situation">{topic.situation}</p>
         <p className="tone">💬 {topic.tone}</p>
-        {attempt > 0 && (
+        {history.length > 0 && (
           <div className="words">
             {topic.words.map((w) => (
               <span key={w.en} className="word">
@@ -64,29 +112,48 @@ export default function Practice() {
         <button className="link" onClick={skip}>別のお題にする ⟳</button>
       </section>
 
-      {SLOTS.map((slot) => (
-        <section key={slot} className="slot">
-          <h3>{SLOT_LABEL[slot]}</h3>
-          <div className="hints">
-            {hintsFor(topic.type, slot).map((h) => (
-              <button key={h} className="hint" onClick={() => addHint(slot, h)}>
-                {h}
-              </button>
-            ))}
+      {phase === 'advice' && last && (
+        <>
+          <AdviceView advice={last.advice} drafts={last.drafts} />
+          <div className="actions">
+            <button className="secondary" onClick={again}>🎤 もう一度話す</button>
+            <button className="primary" onClick={finish}>✅ これで完成</button>
           </div>
-          <textarea
-            rows={3}
-            value={drafts[slot]}
-            onChange={(e) => setDraft(slot, e.target.value)}
-            placeholder="キーボードのマイクで話してください。日本語が混ざってもOKです"
-          />
-        </section>
-      ))}
+        </>
+      )}
 
-      <button className="primary" disabled={!hasText} title="アドバイスは次のステップでつなぎます">
-        送信してアドバイスをもらう
-      </button>
-      <p className="note">※ アドバイスの機能は、次のステップでつなぎます。</p>
+      {phase === 'writing' && (
+        <>
+          {last && (
+            <details className="prev">
+              <summary>前回のアドバイスを見る</summary>
+              <AdviceView advice={last.advice} drafts={last.drafts} />
+            </details>
+          )}
+          {SLOTS.map((slot) => (
+            <section key={slot} className="slot">
+              <h3>{SLOT_LABEL[slot]}</h3>
+              <div className="hints">
+                {hintsFor(topic.type, slot).map((h) => (
+                  <button key={h} className="hint" onClick={() => addHint(slot, h)}>
+                    {h}
+                  </button>
+                ))}
+              </div>
+              <textarea
+                rows={3}
+                value={drafts[slot]}
+                onChange={(e) => setDraft(slot, e.target.value)}
+                placeholder="キーボードのマイクで話してください。日本語が混ざってもOKです"
+              />
+            </section>
+          ))}
+          {error && <p className="error">{error}</p>}
+          <button className="primary" disabled={!hasText || loading} onClick={send}>
+            {loading ? 'アドバイスを考えています…' : '送信してアドバイスをもらう'}
+          </button>
+        </>
+      )}
     </div>
   )
 }
