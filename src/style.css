@@ -1,0 +1,32 @@
+:root {
+  --bg: #fbf8f1;
+  --fg: #2b2b2b;
+  --accent: #2f6f5e;
+  --line: #e4ddcc;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  line-height: 1.7;
+}
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.main { flex: 1; padding: 16px 16px 90px; max-width: 640px; width: 100%; margin: 0 auto; }
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  display: flex; background: #fff; border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar button {
+  flex: 1; border: 0; background: none; padding: 8px 4px;
+  display: flex; flex-direction: column; align-items: center;
+  font-size: 11px; color: #777;
+}
+.tabbar button.active { color: var(--accent); font-weight: bold; }
+.tab-icon { font-size: 22px; line-height: 1.2; }
+.ranks { list-style: none; padding: 0; }
+.ranks li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
+.rank-icon { font-size: 26px; margin-right: 6px; }
+.ranks small { color: #888; margin-left: 6px; font-size: 13px; }
