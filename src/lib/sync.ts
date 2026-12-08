@@ -6,6 +6,7 @@
  * - 合わせ方は「前回の同期のときの内容」を基準にした 3 方向マージ
  *   - スピーチ集：両方で増えたものは両方残し、どちらかで消したものは消す
  *   - 表現カード：上と同じ。両方にあるカードは、ランクの高いほう・使えたお題は両方を合わせる
+ *   - かせいだ記録：スピーチ集と同じ（IDが記録から決まるので、同じものが2つになることはない）
  * - お題の履歴（いつ完成したか）はスピーチ集から分かるので、別には持たない
  * - 練習の途中の内容と Gemini のキーは端末ごと（同期しない）
  */
@@ -15,7 +16,8 @@ const CONFIG_KEY = 'speaking.sync'
 const BASE_KEY = 'speaking.sync.base'
 const SPEECHES = 'speaking.speeches'
 const CARDS = 'speaking.cards'
-const KEYS = [SPEECHES, CARDS]
+const EARNINGS = 'speaking.earnings' // かせいだ記録（お財布アプリが読む）
+const KEYS = [SPEECHES, CARDS, EARNINGS]
 
 type Item = Record<string, unknown>
 type Data = Record<string, unknown>
@@ -69,13 +71,15 @@ function mergeList(local: unknown, remote: unknown, base: unknown, combine?: (a:
     const prev = out.get(k)
     out.set(k, prev && combine ? combine(x, prev) : x)
   }
-  return [...out.values()].sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))
+  const time = (x: Item) => String(x.createdAt ?? x.at)
+  return [...out.values()].sort((a, b) => time(a).localeCompare(time(b)))
 }
 
 export function merge(local: Data, remote: Data, base: Data): Data {
   return {
     [SPEECHES]: mergeList(local[SPEECHES], remote[SPEECHES], base[SPEECHES]),
     [CARDS]: mergeList(local[CARDS], remote[CARDS], base[CARDS], combineCard),
+    [EARNINGS]: mergeList(local[EARNINGS], remote[EARNINGS], base[EARNINGS]),
   }
 }
 

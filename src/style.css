@@ -113,3 +113,13 @@ details summary { cursor: pointer; }
 .key-ok { font-weight: bold; color: var(--accent); margin: 6px 0; }
 .sync-warning { width: 100%; border: 1px solid #f0c0bb; background: #fdeceb; color: #b3261e; border-radius: 10px; padding: 8px; margin-bottom: 12px; font-size: 14px; }
 .advice-box .tip:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+.total-chip { margin-top: 6px; border: 0; background: #fff4d6; color: #7a5200; border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: bold; }
+.earned { background: #fff4d6; border-radius: 12px; padding: 8px 12px; margin: 10px 0; }
+.earned-amount { font-size: 22px; font-weight: bold; color: #7a5200; margin: 0; }
+.plus { color: #7a5200; font-weight: bold; }
+.total-box { text-align: center; }
+.earning-row { display: flex; gap: 10px; align-items: flex-start; border-bottom: 1px solid var(--line); padding: 8px 0; }
+.earning-day { color: #888; font-size: 13px; width: 40px; flex-shrink: 0; }
+.earning-main { flex: 1; display: flex; flex-direction: column; }
+.earning-main small { color: #888; font-size: 12px; }
+.earning-amount { color: #2e7d4f; font-weight: bold; white-space: nowrap; }

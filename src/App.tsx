@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
-import { STORAGE_SYNCED, syncNow } from './lib/sync'
+import { STORAGE_SYNCED, scheduleSync, syncNow } from './lib/sync'
+import { ensureEarnings, totalEarned, yen } from './lib/earnings'
+import EarningsPage from './components/EarningsPage'
 import { useSyncConfig } from './components/SyncSettings'
 import Practice from './components/Practice'
 import Settings from './components/Settings'
@@ -20,6 +22,26 @@ export default function App() {
   // 同期で記録が書きかわったら、スピーチ集とカードを読み直す
   const [dataVersion, setDataVersion] = useState(0)
   const sync = useSyncConfig()
+  const [showEarnings, setShowEarnings] = useState(false)
+  const [total, setTotal] = useState(() => {
+    // これまでの分も含めて、かせいだ記録を足りない分だけ足す
+    if (ensureEarnings().length) scheduleSync()
+    return totalEarned()
+  })
+  // 完成やカードが育ったあと・同期のあとに、合計を読み直す
+  useEffect(() => {
+    const refresh = () => setTotal(totalEarned())
+    const onSynced = () => {
+      if (ensureEarnings().length) scheduleSync()
+      refresh()
+    }
+    const timer = setInterval(refresh, 2000)
+    window.addEventListener(STORAGE_SYNCED, onSynced)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener(STORAGE_SYNCED, onSynced)
+    }
+  }, [])
 
   // 開いたとき・アプリを閉じたとき・電波が戻ったときに同期する
   useEffect(() => {
@@ -43,23 +65,27 @@ export default function App() {
         <header className="app-header">
           <h1>🪻 スピーキング練習</h1>
           <p>1つの話題について、長く話し続ける練習</p>
+          <button className="total-chip" onClick={() => setShowEarnings(true)}>
+            💰 これまでにかせいだ {yen(total)} ›
+          </button>
         </header>
+        {showEarnings && <EarningsPage onBack={() => setShowEarnings(false)} />}
         {sync?.error && tab !== 'settings' && (
           <button className="sync-warning" onClick={() => setTab('settings')}>
             ⚠️ 同期できていません（設定を見る）
           </button>
         )}
-        {tab === 'practice' && <Practice />}
-        {tab === 'speeches' && <Speeches key={dataVersion} />}
-        {tab === 'cards' && <Cards key={dataVersion} />}
-        {tab === 'settings' && <Settings />}
+        {!showEarnings && tab === 'practice' && <Practice />}
+        {!showEarnings && tab === 'speeches' && <Speeches key={dataVersion} />}
+        {!showEarnings && tab === 'cards' && <Cards key={dataVersion} />}
+        {!showEarnings && tab === 'settings' && <Settings />}
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (
           <button
             key={t.id}
             className={t.id === tab ? 'active' : ''}
-            onClick={() => setTab(t.id)}
+            onClick={() => (setTab(t.id), setShowEarnings(false))}
           >
             <span className="tab-icon">{t.icon}</span>
             <span>{t.label}</span>

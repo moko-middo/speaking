@@ -8,6 +8,7 @@ import {
 import { load, save } from '../lib/storage'
 import { SLOTS, SLOT_LABEL, TOPICS, TYPE_LABEL, hintsFor, type Slot, type Topic } from '../lib/topics'
 import AdviceView from './AdviceView'
+import { ensureEarnings, yen, type Earning } from '../lib/earnings'
 import SpeechText from './SpeechText'
 
 const EMPTY: Drafts = { opinion: '', reason: '', example: '', summary: '' }
@@ -39,6 +40,7 @@ function initial(): State {
 export default function Practice() {
   const [state, setState] = useState(initial)
   const [pending, setPending] = useState<Pending | null>(null)
+  const [earned, setEarned] = useState<Earning | null>(null) // 完成でかせいだ分（完成の画面に出す）
   const { topic, drafts, history, phase, review } = state
   const last = history[history.length - 1]
 
@@ -64,6 +66,7 @@ export default function Practice() {
     if (pending.final) {
       const { drafts: d, final } = pending
       const rankUps = rankUp(topic.id, final.used ?? [])
+      if (rankUps.length) ensureEarnings()
       setState((s) => ({ ...s, history: [...s.history, { drafts: d, advice: final, rankUps }], phase: 'advice' }))
       setPending(null)
     }
@@ -119,7 +122,8 @@ export default function Practice() {
   const again = () => setState((s) => ({ ...s, drafts: EMPTY, phase: 'writing' }))
 
   const finish = () => {
-    finishSpeech(topic.id, history.length, last.advice.revised, last.drafts, history.flatMap((a) => a.advice.tips))
+    const id = finishSpeech(topic.id, history.length, last.advice.revised, last.drafts, history.flatMap((a) => a.advice.tips))
+    setEarned(ensureEarnings().find((e) => e.id === `speech:${id}`) ?? null)
     setState((s) => ({ ...s, phase: 'done' }))
   }
 
@@ -130,6 +134,12 @@ export default function Practice() {
     return (
       <div className="practice done">
         <p className="big">🎉 完成しました！</p>
+        {earned && (
+          <div className="earned">
+            <p className="earned-amount">💰 +{yen(earned.amount)}</p>
+            <p className="small">{earned.detail.map((l) => `${l.label} +${yen(l.amount)}`).join('・')}</p>
+          </div>
+        )}
         <p>スピーチは「スピーチ集」に、もらった表現は「表現カード」に入れました。</p>
         {ups.length > 0 && (
           <p>
@@ -152,7 +162,7 @@ export default function Practice() {
             </div>
           </section>
         )}
-        <button className="primary" onClick={() => setState(fresh(topic.id))}>
+        <button className="primary" onClick={() => (setEarned(null), setState(fresh(topic.id)))}>
           次のお題へ
         </button>
       </div>

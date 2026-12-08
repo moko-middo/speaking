@@ -33,9 +33,10 @@ export const loadCards = () => load<Card[]>(CARDS, [])
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 
-export function finishSpeech(topicId: string, attempts: number, text: Drafts, original: Drafts, tips: Tip[]) {
+export function finishSpeech(topicId: string, attempts: number, text: Drafts, original: Drafts, tips: Tip[]): string {
   const now = new Date().toISOString()
-  save(SPEECHES, [...loadSpeeches(), { id: newId(), topicId, createdAt: now, attempts, text, original }])
+  const id = newId()
+  save(SPEECHES, [...loadSpeeches(), { id, topicId, createdAt: now, attempts, text, original }])
   const cards = loadCards()
   const known = new Set(cards.map((c) => c.expression.toLowerCase()))
   for (const t of tips) {
@@ -45,6 +46,7 @@ export function finishSpeech(topicId: string, attempts: number, text: Drafts, or
   }
   save(CARDS, cards)
   scheduleSync()
+  return id
 }
 
 // このお題で判定してよいカード：育て中で、別のお題でもらったもの、このお題でまだ上がっていないもの

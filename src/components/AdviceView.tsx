@@ -2,6 +2,7 @@ import { TIP_LABEL, type Advice, type Drafts, type Tip, type TipKind } from '../
 import { markChanges } from '../lib/diff'
 import { RANKS } from '../lib/ranks'
 import type { RankUp } from '../lib/records'
+import { PRICE, yen } from '../lib/earnings'
 import { SLOTS, SLOT_LABEL } from '../lib/topics'
 
 type Props = { advice: Advice; drafts: Drafts; streaming?: boolean; rankUps?: RankUp[] }
@@ -25,6 +26,7 @@ export default function AdviceView({ advice, drafts, streaming, rankUps }: Props
             <p key={u.cardId}>
               {RANKS[u.from].icon} → {RANKS[u.to].icon} <b>{u.expression}</b> が使えました！
               {u.to === RANKS.length - 1 && '（すみれ組になりました🎉）'}
+              <span className="plus"> 💰 +{yen(PRICE.rankUp[u.to])}</span>
             </p>
           ))}
         </section>
