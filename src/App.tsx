@@ -16,6 +16,10 @@ export default function App() {
   return (
     <div className="app">
       <main className="main">
+        <header className="app-header">
+          <h1>🪻 スピーキング練習</h1>
+          <p>1つの話題について、長く話し続ける練習</p>
+        </header>
         {tab === 'practice' && <Practice />}
         {tab === 'speeches' && <p>スピーチ集（これから作ります）</p>}
         {tab === 'cards' && (

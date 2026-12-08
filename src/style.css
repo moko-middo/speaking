@@ -47,3 +47,6 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padd
 .primary { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: bold; color: #fff; background: var(--accent); }
 .primary:disabled { opacity: .4; }
 .note { color: #888; font-size: 12px; text-align: center; }
+.app-header { margin-bottom: 14px; }
+.app-header h1 { font-size: 20px; margin: 0; color: var(--accent); }
+.app-header p { margin: 0; font-size: 13px; color: #777; }

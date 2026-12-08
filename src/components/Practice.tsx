@@ -9,22 +9,23 @@ type Drafts = Record<Slot, string>
 const EMPTY: Drafts = { opinion: '', reason: '', example: '', summary: '' }
 const KEY = 'speaking.practice'
 
-type Saved = { topicId: string; drafts: Drafts }
+// attempt：このお題で何回送信したか。1回目は自力で話すので、単語のヒントは出さない
+type Saved = { topicId: string; drafts: Drafts; attempt?: number }
 
-function initial(): { topic: Topic; drafts: Drafts } {
+function initial(): { topic: Topic; drafts: Drafts; attempt: number } {
   const s = load<Saved | null>(KEY, null)
   const topic = s && TOPICS.find((t) => t.id === s.topicId)
-  if (s && topic) return { topic, drafts: { ...EMPTY, ...s.drafts } }
-  return { topic: randomTopic(), drafts: EMPTY }
+  if (s && topic) return { topic, drafts: { ...EMPTY, ...s.drafts }, attempt: s.attempt ?? 0 }
+  return { topic: randomTopic(), drafts: EMPTY, attempt: 0 }
 }
 
 export default function Practice() {
   const [state, setState] = useState(initial)
-  const { topic, drafts } = state
+  const { topic, drafts, attempt } = state
 
   useEffect(() => {
-    save<Saved>(KEY, { topicId: topic.id, drafts })
-  }, [topic.id, drafts])
+    save<Saved>(KEY, { topicId: topic.id, drafts, attempt })
+  }, [topic.id, drafts, attempt])
 
   const setDraft = (slot: Slot, text: string) =>
     setState((s) => ({ ...s, drafts: { ...s.drafts, [slot]: text } }))
@@ -37,7 +38,7 @@ export default function Practice() {
   const skip = () => {
     const filled = SLOTS.some((s) => drafts[s].trim())
     if (filled && !confirm('入力した内容は消えます。別のお題にしますか？')) return
-    setState({ topic: randomTopic(topic.id), drafts: EMPTY })
+    setState({ topic: randomTopic(topic.id), drafts: EMPTY, attempt: 0 })
   }
 
   const hasText = SLOTS.some((s) => drafts[s].trim())
@@ -51,13 +52,15 @@ export default function Practice() {
         </div>
         <p className="situation">{topic.situation}</p>
         <p className="tone">💬 {topic.tone}</p>
-        <div className="words">
-          {topic.words.map((w) => (
-            <span key={w.en} className="word">
-              <b>{w.en}</b> <small>{w.ja}</small>
-            </span>
-          ))}
-        </div>
+        {attempt > 0 && (
+          <div className="words">
+            {topic.words.map((w) => (
+              <span key={w.en} className="word">
+                <b>{w.en}</b> <small>{w.ja}</small>
+              </span>
+            ))}
+          </div>
+        )}
         <button className="link" onClick={skip}>別のお題にする ⟳</button>
       </section>
 
