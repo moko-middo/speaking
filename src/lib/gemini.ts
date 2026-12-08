@@ -13,14 +13,20 @@ export class GeminiError extends Error {}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
-export async function callGemini(prompt: string, schema?: object): Promise<string> {
+type Options = {
+  schema?: object // JSONで返してほしいとき
+  onText?: (soFar: string) => void // 指定すると、文字が届くたびに呼ばれる（少しずつ表示）
+}
+
+export async function callGemini(prompt: string, opts: Options = {}): Promise<string> {
   const key = getGeminiKey()
   if (!key) throw new GeminiError('Geminiのキーが入っていません。「設定」タブで入力してください。')
 
   const body: Record<string, unknown> = { contents: [{ parts: [{ text: prompt }] }] }
-  if (schema) {
-    body.generationConfig = { responseMimeType: 'application/json', responseSchema: schema }
+  if (opts.schema) {
+    body.generationConfig = { responseMimeType: 'application/json', responseSchema: opts.schema }
   }
+  const stream = !!opts.onText
 
   let last = ''
   // 送り方：ヘッダーで送る → だめならURLに付けて送る（新しい「AQ.」のキーのため）
@@ -28,10 +34,16 @@ export async function callGemini(prompt: string, schema?: object): Promise<strin
   for (const model of MODELS) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctrl = new AbortController()
-      const timer = setTimeout(() => ctrl.abort(), 60_000)
+      let timer = setTimeout(() => ctrl.abort(), 60_000)
+      let received = ''
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
-        const res = await fetch(useQuery ? `${url}?key=${encodeURIComponent(key)}` : url, {
+        const base = `https://generativelanguage.googleapis.com/v1beta/models/${model}:`
+        const params = new URLSearchParams()
+        if (stream) params.set('alt', 'sse')
+        if (useQuery) params.set('key', key)
+        const qs = params.toString()
+        const url = `${base}${stream ? 'streamGenerateContent' : 'generateContent'}${qs ? `?${qs}` : ''}`
+        const res = await fetch(url, {
           method: 'POST',
           headers: useQuery
             ? { 'Content-Type': 'application/json' }
@@ -40,10 +52,38 @@ export async function callGemini(prompt: string, schema?: object): Promise<strin
           signal: ctrl.signal,
         })
         if (res.ok) {
-          const data = await res.json()
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
-          if (typeof text === 'string') return text
-          last = `${model}: 返事が空でした`
+          if (!stream) {
+            const data = await res.json()
+            const text = textOf(data)
+            if (text) return text
+            last = `${model}: 返事が空でした`
+          } else {
+            // 少しずつ届く返事を読む
+            const reader = res.body!.getReader()
+            const decoder = new TextDecoder()
+            let buf = ''
+            for (;;) {
+              const { done, value } = await reader.read()
+              if (done) break
+              clearTimeout(timer)
+              timer = setTimeout(() => ctrl.abort(), 60_000)
+              buf += decoder.decode(value, { stream: true })
+              const events = buf.split(/\r?\n\r?\n/)
+              buf = events.pop() ?? ''
+              for (const ev of events) {
+                const line = ev.split(/\r?\n/).find((l) => l.startsWith('data:'))
+                if (!line) continue
+                try {
+                  received += textOf(JSON.parse(line.slice(5)))
+                  opts.onText!(received)
+                } catch {
+                  /* 途中の切れ端は無視 */
+                }
+              }
+            }
+            if (received) return received
+            last = `${model}: 返事が空でした`
+          }
         } else if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) {
           const detail = await res.text()
           if (!useQuery && (res.status === 401 || res.status === 403)) {
@@ -61,6 +101,8 @@ export async function callGemini(prompt: string, schema?: object): Promise<strin
         }
       } catch (e) {
         if (e instanceof GeminiError) throw e
+        // 途中まで表示したあとで切れたときは、やり直さずに知らせる
+        if (received) throw new GeminiError('通信が途中で切れました。もう一度送ってください。')
         last = `${model}: ${e instanceof Error ? e.message : String(e)}`
       } finally {
         clearTimeout(timer)
@@ -69,6 +111,13 @@ export async function callGemini(prompt: string, schema?: object): Promise<strin
     }
   }
   throw new GeminiError(`Geminiが混んでいて返事がありません。少し待ってからもう一度送ってください。（${last}）`)
+}
+
+// 返事から文章の部分だけを取り出す（考え中のメモは除く）
+function textOf(data: unknown): string {
+  const parts = (data as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] })
+    ?.candidates?.[0]?.content?.parts ?? []
+  return parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('')
 }
 
 // Googleの返事から理由の部分だけ取り出す（キーそのものは含まれない）

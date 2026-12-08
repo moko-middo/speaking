@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getAdvice, type Attempt, type Drafts } from '../lib/advice'
+import { getAdvice, parseAdvice, type Advice, type Attempt, type Drafts } from '../lib/advice'
 import { finishSpeech } from '../lib/records'
 import { load, save } from '../lib/storage'
 import {
@@ -15,6 +15,9 @@ type Phase = 'writing' | 'advice' | 'done'
 type State = { topic: Topic; drafts: Drafts; history: Attempt[]; phase: Phase }
 type Saved = { topicId: string; drafts: Drafts; history?: Attempt[]; phase?: Phase }
 
+// 送信中の返事。届いた文字（raw）を、shown の文字数まで少しずつ見せる
+type Pending = { drafts: Drafts; raw: string; shown: number; final?: Advice; error?: string }
+
 const fresh = (excludeId?: string): State => ({
   topic: randomTopic(excludeId), drafts: EMPTY, history: [], phase: 'writing',
 })
@@ -28,8 +31,7 @@ function initial(): State {
 
 export default function Practice() {
   const [state, setState] = useState(initial)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  const [pending, setPending] = useState<Pending | null>(null)
   const { topic, drafts, history, phase } = state
   const last = history[history.length - 1]
 
@@ -39,7 +41,25 @@ export default function Practice() {
 
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [phase])
+  }, [phase, !!pending])
+
+  // 文字を少しずつ出す。全部出し終わって、返事も最後まで届いたら記録に入れる
+  useEffect(() => {
+    if (!pending || pending.error) return
+    if (pending.shown < pending.raw.length) {
+      const id = requestAnimationFrame(() =>
+        setPending((p) =>
+          p && { ...p, shown: Math.min(p.raw.length, p.shown + Math.max(2, Math.ceil((p.raw.length - p.shown) / 15))) },
+        ),
+      )
+      return () => cancelAnimationFrame(id)
+    }
+    if (pending.final) {
+      const { drafts: d, final } = pending
+      setState((s) => ({ ...s, history: [...s.history, { drafts: d, advice: final }], phase: 'advice' }))
+      setPending(null)
+    }
+  }, [pending])
 
   const setDraft = (slot: Slot, text: string) =>
     setState((s) => ({ ...s, drafts: { ...s.drafts, [slot]: text } }))
@@ -52,20 +72,20 @@ export default function Practice() {
   const skip = () => {
     const started = history.length > 0 || SLOTS.some((s) => drafts[s].trim())
     if (started && !confirm('このお題の内容は消えます。別のお題にしますか？')) return
-    setError('')
+    setPending(null)
     setState(fresh(topic.id))
   }
 
   const send = async () => {
-    setLoading(true)
-    setError('')
+    const sent = drafts
+    setPending({ drafts: sent, raw: '', shown: 0 })
     try {
-      const advice = await getAdvice(topic, drafts, history)
-      setState((s) => ({ ...s, history: [...s.history, { drafts: s.drafts, advice }], phase: 'advice' }))
+      const final = await getAdvice(topic, sent, history, (soFar) =>
+        setPending((p) => p && { ...p, raw: soFar }),
+      )
+      setPending((p) => p && { ...p, final })
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-    } finally {
-      setLoading(false)
+      setPending((p) => p && { ...p, error: e instanceof Error ? e.message : String(e) })
     }
   }
 
@@ -96,7 +116,9 @@ export default function Practice() {
         <div className="badges">
           <span className="badge">{topic.domain === 'business' ? '仕事' : '社会・暮らし'}</span>
           <span className="badge">{TYPE_LABEL[topic.type]}</span>
-          {history.length > 0 && <span className="badge">{history.length + (phase === 'writing' ? 1 : 0)}回目</span>}
+          {history.length > 0 && (
+            <span className="badge">{history.length + (phase === 'writing' || pending ? 1 : 0)}回目</span>
+          )}
         </div>
         <p className="situation">{topic.situation}</p>
         <p className="tone">💬 {topic.tone}</p>
@@ -112,7 +134,25 @@ export default function Practice() {
         <button className="link" onClick={skip}>別のお題にする ⟳</button>
       </section>
 
-      {phase === 'advice' && last && (
+      {pending && (
+        <>
+          <AdviceView
+            advice={parseAdvice(pending.raw.slice(0, pending.shown))}
+            drafts={pending.drafts}
+            streaming={!pending.error}
+          />
+          {pending.error && (
+            <>
+              <p className="error">{pending.error}</p>
+              <button className="secondary wide" onClick={() => setPending(null)}>
+                ← 戻って送り直す
+              </button>
+            </>
+          )}
+        </>
+      )}
+
+      {!pending && phase === 'advice' && last && (
         <>
           <AdviceView advice={last.advice} drafts={last.drafts} />
           <div className="actions">
@@ -122,7 +162,7 @@ export default function Practice() {
         </>
       )}
 
-      {phase === 'writing' && (
+      {!pending && phase === 'writing' && (
         <>
           {last && (
             <details className="prev">
@@ -148,9 +188,8 @@ export default function Practice() {
               />
             </section>
           ))}
-          {error && <p className="error">{error}</p>}
-          <button className="primary" disabled={!hasText || loading} onClick={send}>
-            {loading ? 'アドバイスを考えています…' : '送信してアドバイスをもらう'}
+          <button className="primary" disabled={!hasText} onClick={send}>
+            送信してアドバイスをもらう
           </button>
         </>
       )}

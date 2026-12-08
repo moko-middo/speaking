@@ -3,7 +3,17 @@ import { SLOTS, SLOT_LABEL, TYPE_LABEL, type Slot, type Topic } from './topics'
 
 export type Drafts = Record<Slot, string>
 
+// better：もう少し良くするなら / paraphrase：くり返しの言い換え / extend：話を広げる表現
+export type TipKind = 'better' | 'paraphrase' | 'extend'
+export const TIP_KINDS: TipKind[] = ['better', 'paraphrase', 'extend']
+export const TIP_LABEL: Record<TipKind, string> = {
+  better: '🌱 もう少しだけ良くするなら',
+  paraphrase: '🔁 くり返しの言い換え',
+  extend: '➕ 話を広げる表現',
+}
+
 export type Tip = {
+  kind?: TipKind // 古い記録にはない（better 扱い）
   expression: string // 次に試してほしい表現
   meaning_ja: string
   why_en: string // なぜ良くなるか（英語）
@@ -21,38 +31,22 @@ export type Advice = {
 
 export type Attempt = { drafts: Drafts; advice: Advice }
 
-const S = { type: 'STRING' }
-const SCHEMA = {
-  type: 'OBJECT',
-  properties: {
-    revised: {
-      type: 'OBJECT',
-      properties: { opinion: S, reason: S, example: S, summary: S },
-      required: [...SLOTS],
-    },
-    tips: {
-      type: 'ARRAY',
-      items: {
-        type: 'OBJECT',
-        properties: {
-          expression: S, meaning_ja: S, why_en: S, why_ja: S, example_en: S, example_ja: S,
-        },
-        required: ['expression', 'meaning_ja', 'why_en', 'why_ja', 'example_en', 'example_ja'],
-      },
-    },
-    improved_en: S,
-    improved_ja: S,
-  },
-  required: ['revised', 'tips', 'improved_en', 'improved_ja'],
-}
-
 function showDrafts(d: Drafts) {
   return SLOTS.map((s) => `[${s}] ${d[s].trim() || '(empty)'}`).join('\n')
 }
 
+const TIP_FIELDS = ['expression', 'meaning_ja', 'why_en', 'why_ja', 'example_en', 'example_ja'] as const
+
 function buildPrompt(topic: Topic, drafts: Drafts, history: Attempt[]) {
   const prev = history[history.length - 1]
   const givenTips = history.flatMap((a) => a.advice.tips.map((t) => t.expression))
+  const tipBlock = (kind: TipKind) => `@@TIP ${kind}
+expression: ...
+meaning_ja: ...
+why_en: ...
+why_ja: ...
+example_en: ...
+example_ja: ...`
   return `You are a kind English speaking coach for a Japanese adult learner.
 The learner's goal: to keep talking about one topic for a long time.
 The learner spoke into a phone with voice input, so the text may have recognition errors,
@@ -66,32 +60,90 @@ The answer has 4 parts: ${SLOTS.map((s) => `${s} (${SLOT_LABEL[s]})`).join(', ')
 # The learner's answer (attempt ${history.length + 1})
 ${showDrafts(drafts)}
 ${prev ? `\n# The learner's previous attempt\n${showDrafts(prev.drafts)}\n` : ''}
-# What to return (JSON)
-1. "revised": for each part, the learner's OWN answer, only lightly corrected.
+# What to write
+A. ${prev
+    ? 'IMPROVED: compare with the previous attempt. Say concretely what got better, in 1-3 easy English sentences, then a natural Japanese translation. Be warm and specific.'
+    : '(skip the IMPROVED blocks: this is the first attempt)'}
+B. REVISED: for each part, the learner's OWN answer, only lightly corrected.
    - Keep the learner's words, ideas, order, and level as much as possible.
    - Fix grammar mistakes and clearly unnatural phrases. Turn Japanese parts into simple, natural English.
    - Do NOT write a perfect model answer. Do NOT add new ideas or fancy words.
-   - If a part is empty, return "".
-2. "tips": 2 or 3 short, reusable English expressions that would make THIS answer a little better next time
-   ("if you want to make it just a bit better..."). Prefer useful chunks for talking longer.
+   - Skip a part if the learner left it empty.
+C. Exactly 3 tips, one of each kind, in this order. Each tip must be only ONE small step above the learner's
+   current level: short, common, easy to say out loud. No rare or formal words.
+   - "better": one expression that would make THIS answer a little better.
+   - "paraphrase": find a word or phrase the learner REPEATED (e.g. "accept" used 3 times).
+     Give 2-3 simple alternatives so they can avoid repeating it. Put them in "expression" like
+     "accept → allow / approve / say yes to". In why_en, say what was repeated and how many times.
+     If nothing was repeated, pick a vague word they used (good, very, thing, etc.) and do the same.
+   - "extend": one expression that helps them KEEP TALKING longer (adding a point, giving another example,
+     looking at the other side, etc.). It must be a different kind of help from "better".
    ${givenTips.length ? `Do not repeat these already given: ${givenTips.join(' / ')}` : ''}
-   - "meaning_ja": the meaning in Japanese.
-   - "why_en": why it helps, in 1-2 easy English sentences (about CEFR B1).
-   - "why_ja": a natural Japanese translation of why_en.
-   - "example_en": one sentence using it for this task, based on the learner's idea. "example_ja": its Japanese translation.
-3. "improved_en" / "improved_ja": ${prev
-    ? 'compare with the previous attempt and say concretely what got better, in 1-3 easy English sentences, and its Japanese translation. Be warm and specific.'
-    : 'return "" for both (this is the first attempt).'}
+   For each tip: meaning_ja = meaning in Japanese. why_en = why it helps, 1-2 easy English sentences (CEFR B1).
+   why_ja = natural Japanese translation of why_en. example_en = one sentence using it for this task,
+   based on the learner's idea. example_ja = its Japanese translation.
+
+# Output format (plain text, NOT JSON, no markdown). Use exactly these markers, each on its own line:
+${prev ? '@@IMPROVED_EN\n...\n@@IMPROVED_JA\n...\n' : ''}@@REVISED opinion
+...
+@@REVISED reason
+...
+@@REVISED example
+...
+@@REVISED summary
+...
+${TIP_KINDS.map(tipBlock).join('\n')}
+@@END
+
 Write Japanese in natural, plain Japanese.`
 }
 
-export async function getAdvice(topic: Topic, drafts: Drafts, history: Attempt[]): Promise<Advice> {
-  const text = await callGemini(buildPrompt(topic, drafts, history), SCHEMA)
-  try {
-    const a = JSON.parse(text) as Advice
-    a.tips = (a.tips ?? []).slice(0, 3)
-    return a
-  } catch {
+// 途中まで届いた文章からでも、読めるところまで取り出す
+export function parseAdvice(text: string): Advice {
+  const advice: Advice = {
+    revised: { opinion: '', reason: '', example: '', summary: '' },
+    tips: [],
+    improved_en: '',
+    improved_ja: '',
+  }
+  const blocks = text.split(/^@@/m).slice(1)
+  for (const block of blocks) {
+    const nl = block.indexOf('\n')
+    const header = (nl < 0 ? block : block.slice(0, nl)).trim()
+    const content = nl < 0 ? '' : block.slice(nl + 1).trim()
+    const [name, arg] = header.split(/\s+/)
+    if (name === 'IMPROVED_EN') advice.improved_en = content
+    else if (name === 'IMPROVED_JA') advice.improved_ja = content
+    else if (name === 'REVISED' && (SLOTS as readonly string[]).includes(arg)) {
+      advice.revised[arg as Slot] = content
+    } else if (name === 'TIP') {
+      const tip: Tip = {
+        kind: (TIP_KINDS as string[]).includes(arg) ? (arg as TipKind) : 'better',
+        expression: '', meaning_ja: '', why_en: '', why_ja: '', example_en: '', example_ja: '',
+      }
+      for (const line of content.split('\n')) {
+        const m = line.match(/^\s*([a-z_]+)\s*:\s*(.*)$/)
+        if (m && (TIP_FIELDS as readonly string[]).includes(m[1])) {
+          tip[m[1] as (typeof TIP_FIELDS)[number]] = m[2].trim()
+        }
+      }
+      advice.tips.push(tip)
+    }
+  }
+  return advice
+}
+
+export async function getAdvice(
+  topic: Topic,
+  drafts: Drafts,
+  history: Attempt[],
+  onText: (soFar: string) => void,
+): Promise<Advice> {
+  const text = await callGemini(buildPrompt(topic, drafts, history), { onText })
+  const advice = parseAdvice(text)
+  if (!SLOTS.some((s) => advice.revised[s]) && advice.tips.length === 0) {
     throw new GeminiError('Geminiの返事を読み取れませんでした。もう一度送ってください。')
   }
+  advice.tips = advice.tips.filter((t) => t.expression).slice(0, 3)
+  return advice
 }
