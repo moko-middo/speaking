@@ -1,5 +1,5 @@
 /**
- * かせいだ記録。お財布アプリ（moko-middo/saifu）が speaking-data の sync.json から読んで合計する。
+ * かせいだ記録。お財布アプリ（moko-middo/wallet）が speaking-data の sync.json から読んで合計する。
  *
  * 形（ほかのアプリと共通）：
  *   { id, at, label, amount, detail: [{ label, amount }] }
