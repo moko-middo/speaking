@@ -122,15 +122,6 @@ export default function Practice() {
         </div>
         <p className="situation">{topic.situation}</p>
         <p className="tone">💬 {topic.tone}</p>
-        {history.length > 0 && (
-          <div className="words">
-            {topic.words.map((w) => (
-              <span key={w.en} className="word">
-                <b>{w.en}</b> <small>{w.ja}</small>
-              </span>
-            ))}
-          </div>
-        )}
         <button className="link" onClick={skip}>別のお題にする ⟳</button>
       </section>
 
