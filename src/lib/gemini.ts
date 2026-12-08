@@ -23,31 +23,39 @@ export async function callGemini(prompt: string, schema?: object): Promise<strin
   }
 
   let last = ''
+  // 送り方：ヘッダーで送る → だめならURLに付けて送る（新しい「AQ.」のキーのため）
+  let useQuery = false
   for (const model of MODELS) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctrl = new AbortController()
       const timer = setTimeout(() => ctrl.abort(), 60_000)
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-            body: JSON.stringify(body),
-            signal: ctrl.signal,
-          },
-        )
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+        const res = await fetch(useQuery ? `${url}?key=${encodeURIComponent(key)}` : url, {
+          method: 'POST',
+          headers: useQuery
+            ? { 'Content-Type': 'application/json' }
+            : { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify(body),
+          signal: ctrl.signal,
+        })
         if (res.ok) {
           const data = await res.json()
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text
           if (typeof text === 'string') return text
           last = `${model}: 返事が空でした`
-        } else if (res.status === 400 || res.status === 401 || res.status === 403) {
+        } else if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) {
           const detail = await res.text()
-          if (/API_KEY|api key|permission/i.test(detail)) {
-            throw new GeminiError('Geminiのキーが正しくないようです。「設定」タブで確認してください。')
+          if (!useQuery && (res.status === 401 || res.status === 403)) {
+            useQuery = true // 別の送り方でもう一度
+            attempt--
+            continue
           }
-          throw new GeminiError(`Geminiでエラーが起きました（${res.status}）。`)
+          if (res.status === 404) {
+            last = `${model}: 404`
+            break // このモデルは使えないので次へ
+          }
+          throw new GeminiError(`Geminiに断られました（${res.status}）。理由：${reason(detail)}`)
         } else {
           last = `${model}: ${res.status}`
         }
@@ -61,4 +69,15 @@ export async function callGemini(prompt: string, schema?: object): Promise<strin
     }
   }
   throw new GeminiError(`Geminiが混んでいて返事がありません。少し待ってからもう一度送ってください。（${last}）`)
+}
+
+// Googleの返事から理由の部分だけ取り出す（キーそのものは含まれない）
+function reason(detail: string): string {
+  try {
+    const e = JSON.parse(detail)?.error
+    const extra = (e?.details ?? []).map((d: { reason?: string }) => d.reason).filter(Boolean).join(', ')
+    return [e?.status, e?.message, extra].filter(Boolean).join(' / ').slice(0, 300)
+  } catch {
+    return detail.slice(0, 300)
+  }
 }

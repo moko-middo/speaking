@@ -57,7 +57,7 @@ export default function Settings() {
               を開き、Googleアカウントでログインします。
             </li>
             <li>「APIキーを作成」（Create API key）を押します。</li>
-            <li>できたキー（AIza…で始まる文字列）をコピーして、上の欄に貼りつけます。</li>
+            <li>できたキー（「AQ.」や「AIza」で始まる長い文字列）をコピーして、上の欄に貼りつけます。</li>
             <li>「つながるか試す」を押して、✅ が出れば完了です。</li>
           </ol>
           <p className="small">
