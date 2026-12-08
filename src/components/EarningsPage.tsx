@@ -1,11 +1,15 @@
 import { useMemo } from 'react'
-import { loadEarnings, yen } from '../lib/earnings'
+import { byDay, loadEarnings, yen } from '../lib/earnings'
 
-const day = (iso: string) => new Date(iso).toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric' })
+const md = (date: string) => {
+  const d = new Date(`${date}T12:00:00`)
+  return `${d.getMonth() + 1}/${d.getDate()}`
+}
 
-// このアプリでかせいだ履歴（残高ではなく、かせいだ合計）。使うのはお財布アプリで
+// このアプリでかせいだ履歴（残高ではなく、かせいだ合計）。1日ごとにまとめる。使うのはお財布アプリで
 export default function EarningsPage({ onBack }: { onBack: () => void }) {
-  const list = useMemo(() => [...loadEarnings()].reverse(), [])
+  const list = useMemo(loadEarnings, [])
+  const days = useMemo(() => byDay(list), [list])
   const total = list.reduce((s, e) => s + e.amount, 0)
   return (
     <div>
@@ -13,18 +17,20 @@ export default function EarningsPage({ onBack }: { onBack: () => void }) {
       <section className="advice-box total-box">
         <p className="small">このアプリでこれまでにかせいだ</p>
         <p className="earned-amount">💰 {yen(total)}</p>
-        <p className="small">使い道は、お財布アプリで決めます。</p>
+        <p className="small">
+          使い道は、<a href="https://moko-middo.github.io/wallet/">お財布アプリ</a>で決めます。
+        </p>
       </section>
       <h3>かせいだ履歴</h3>
-      {list.length === 0 && <p className="empty">まだありません。1題完成させると、ここに入ります。</p>}
-      {list.map((e) => (
-        <div key={e.id} className="earning-row">
-          <span className="earning-day">{day(e.at)}</span>
+      {days.length === 0 && <p className="empty">まだありません。1題完成させると、ここに入ります。</p>}
+      {days.map((d) => (
+        <div key={d.date} className="earning-row">
+          <span className="earning-day">{md(d.date)}</span>
           <div className="earning-main">
-            <span>{e.label}</span>
-            <small>{e.detail.map((l) => `${l.label} +${l.amount}`).join('・')}</small>
+            <span>{d.title}</span>
+            <small>{d.lines.map((l) => `${l.label} +${l.amount}`).join('・')}</small>
           </div>
-          <span className="earning-amount">+{yen(e.amount)}</span>
+          <span className="earning-amount">+{yen(d.amount)}</span>
         </div>
       ))}
     </div>

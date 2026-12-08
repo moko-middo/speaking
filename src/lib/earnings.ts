@@ -72,3 +72,40 @@ export function ensureEarnings(): Earning[] {
 }
 
 export const yen = (n: number) => `${n.toLocaleString('ja-JP')}円`
+
+// ── 1日ごとにまとめる（表示だけ。記録は1件ずつ持つ） ──
+
+export type DaySummary = { date: string; title: string; amount: number; lines: Line[] }
+
+const localDate = (iso: string) => new Date(iso).toLocaleDateString('sv-SE') // 2026-12-08
+
+/** かせいだ記録を日ごとにまとめる（新しい日から） */
+export function byDay(list: Earning[]): DaySummary[] {
+  const days = new Map<string, Earning[]>()
+  for (const e of list) {
+    const d = localDate(e.at)
+    days.set(d, [...(days.get(d) ?? []), e])
+  }
+  return [...days.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([date, es]) => {
+      const speeches = es.filter((e) => e.id.startsWith('speech:'))
+      const ranks = es.filter((e) => e.id.startsWith('rank:'))
+      const sum = (pred: (l: Line) => boolean) =>
+        speeches.flatMap((e) => e.detail).filter(pred).reduce((t, l) => t + l.amount, 0)
+      const retryCount = speeches
+        .flatMap((e) => e.detail)
+        .reduce((t, l) => t + (l.label.startsWith('話し直し') ? Number(l.label.match(/\d+/)?.[0] ?? 0) : 0), 0)
+      const reviewCount = speeches.filter((e) => e.detail.some((l) => l.label === '復習')).length
+      const lines: Line[] = []
+      if (speeches.length) lines.push({ label: `完成 ${speeches.length}題`, amount: sum((l) => l.label === '完成') })
+      if (retryCount) lines.push({ label: `話し直し ${retryCount}回`, amount: sum((l) => l.label.startsWith('話し直し')) })
+      if (reviewCount) lines.push({ label: `復習 ${reviewCount}題`, amount: sum((l) => l.label === '復習') })
+      if (ranks.length)
+        lines.push({ label: `カードが育った ${ranks.length}枚`, amount: ranks.reduce((t, e) => t + e.amount, 0) })
+      const title = [speeches.length && `スピーチ ${speeches.length}題`, ranks.length && `カード ${ranks.length}枚`]
+        .filter(Boolean)
+        .join('・')
+      return { date, title: `🎤 ${title}`, amount: es.reduce((t, e) => t + e.amount, 0), lines }
+    })
+}
