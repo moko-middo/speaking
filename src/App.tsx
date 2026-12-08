@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { RANKS } from './lib/ranks'
+import Practice from './components/Practice'
 
 type Tab = 'practice' | 'speeches' | 'cards' | 'settings'
 
@@ -15,7 +16,7 @@ export default function App() {
   return (
     <div className="app">
       <main className="main">
-        {tab === 'practice' && <p>練習（これから作ります）</p>}
+        {tab === 'practice' && <Practice />}
         {tab === 'speeches' && <p>スピーチ集（これから作ります）</p>}
         {tab === 'cards' && (
           <div>

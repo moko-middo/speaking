@@ -30,3 +30,20 @@ body {
 .ranks li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
 .rank-icon { font-size: 26px; margin-right: 6px; }
 .ranks small { color: #888; margin-left: 6px; font-size: 13px; }
+.topic-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
+.badges { display: flex; gap: 6px; margin-bottom: 6px; }
+.badge { font-size: 12px; background: #e8f1ee; color: var(--accent); border-radius: 999px; padding: 1px 10px; }
+.situation { font-size: 18px; font-weight: bold; margin: 6px 0; }
+.tone { margin: 4px 0 10px; color: #555; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; }
+.word { background: #f6f1e3; border-radius: 8px; padding: 2px 8px; font-size: 13px; }
+.word small { color: #777; }
+.link { margin-top: 10px; border: 0; background: none; color: var(--accent); font-size: 14px; padding: 4px 0; }
+.slot { margin-bottom: 14px; }
+.slot h3 { margin: 0 0 4px; font-size: 16px; }
+.hints { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.hint { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-style: italic; color: var(--accent); }
+textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: inherit; font-size: 16px; background: #fff; resize: vertical; }
+.primary { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: bold; color: #fff; background: var(--accent); }
+.primary:disabled { opacity: .4; }
+.note { color: #888; font-size: 12px; text-align: center; }
