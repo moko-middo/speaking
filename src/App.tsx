@@ -6,7 +6,7 @@ type Tab = 'practice' | 'speeches' | 'cards' | 'settings'
 const TABS: { id: Tab; icon: string; label: string }[] = [
   { id: 'practice', icon: '🎤', label: '練習' },
   { id: 'speeches', icon: '📖', label: 'スピーチ集' },
-  { id: 'cards', icon: '🌹', label: '表現カード' },
+  { id: 'cards', icon: '🪻', label: '表現カード' },
   { id: 'settings', icon: '⚙️', label: '設定' },
 ]
 
