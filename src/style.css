@@ -110,3 +110,4 @@ details summary { cursor: pointer; }
 .card-head { width: 100%; text-align: left; border: 0; background: none; padding: 10px 14px; font: inherit; color: var(--accent); }
 .card-head small { color: #777; margin-left: 4px; }
 .card-body { padding: 0 14px 10px; }
+.key-ok { font-weight: bold; color: var(--accent); margin: 6px 0; }

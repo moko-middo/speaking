@@ -3,12 +3,14 @@ import { callGemini, getGeminiKey, setGeminiKey } from '../lib/gemini'
 
 export default function Settings() {
   const [key, setKey] = useState(getGeminiKey)
+  const [editing, setEditing] = useState(() => !getGeminiKey())
   const [msg, setMsg] = useState('')
   const [testing, setTesting] = useState(false)
 
   const store = () => {
     setGeminiKey(key)
     setMsg(key.trim() ? '保存しました。' : 'キーを消しました。')
+    if (key.trim()) setEditing(false)
   }
 
   const test = async () => {
@@ -18,6 +20,7 @@ export default function Settings() {
     try {
       await callGemini('Reply with just: OK')
       setMsg('✅ つながりました。')
+      setEditing(false)
     } catch (e) {
       setMsg(`❌ ${e instanceof Error ? e.message : String(e)}`)
     } finally {
@@ -32,19 +35,33 @@ export default function Settings() {
         <p className="small">
           キーは<b>このブラウザの中だけ</b>に保存されます。ほかの場所には送りません（Geminiに話しかけるときを除く）。
         </p>
-        <input
-          type="password"
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-          placeholder="ここにキーを貼りつけ"
-          autoComplete="off"
-        />
-        <div className="actions">
-          <button className="secondary" onClick={store}>保存</button>
-          <button className="primary" onClick={test} disabled={!key.trim() || testing}>
-            {testing ? '確認中…' : 'つながるか試す'}
-          </button>
-        </div>
+        {!editing ? (
+          <>
+            <p className="key-ok">✅ 設定済みです（…{key.slice(-4)}）</p>
+            <div className="actions">
+              <button className="secondary" onClick={() => { setEditing(true); setMsg('') }}>キーを変える</button>
+              <button className="primary" onClick={test} disabled={testing}>
+                {testing ? '確認中…' : 'つながるか試す'}
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <input
+              type="password"
+              value={key}
+              onChange={(e) => setKey(e.target.value)}
+              placeholder="ここにキーを貼りつけ"
+              autoComplete="off"
+            />
+            <div className="actions">
+              <button className="secondary" onClick={store}>保存</button>
+              <button className="primary" onClick={test} disabled={!key.trim() || testing}>
+                {testing ? '確認中…' : 'つながるか試す'}
+              </button>
+            </div>
+          </>
+        )}
         {msg && <p className="small">{msg}</p>}
 
         <details>
