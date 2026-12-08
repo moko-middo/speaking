@@ -40,11 +40,28 @@ function showDrafts(d: Drafts) {
   return SLOTS.map((s) => `[${s}] ${d[s].trim() || '(empty)'}`).join('\n')
 }
 
+// 何回目の送信か（0から数える）で、アドバイスの観点を1つに決める
+// 1回目：もう少し良くする → 2回目：くり返しの言い換え → 3回目：話を広げる → 4回目からまた1回目の観点
+export const tipKindFor = (attemptIndex: number): TipKind => TIP_KINDS[attemptIndex % TIP_KINDS.length]
+
+const TIP_GUIDE: Record<TipKind, string> = {
+  better: `Each tip: one expression that would make THIS answer a little better (more natural, clearer, or more fitting
+   for the situation). Each tip should help a different part or a different point.`,
+  paraphrase: `Find words or phrases the learner REPEATED in this answer (e.g. "accept" used 3 times). One tip per
+   repeated word. Give 2-3 simple alternatives so they can avoid repeating it. Put them in "expression" like
+   "accept → allow / approve / say yes to". In why_en, say what was repeated and how many times.
+   If there are not enough repeated words, use vague words they used (good, very, thing, etc.) in the same way.`,
+  extend: `Each tip: one expression that helps the learner KEEP TALKING longer about this topic (adding another
+   point, giving another example, looking at the other side, talking about the future, etc.).
+   Each tip should be a different way to keep talking.`,
+}
+
 const TIP_FIELDS = ['expression', 'meaning_ja', 'why_en', 'why_ja', 'example_en', 'example_ja'] as const
 
 function buildPrompt(topic: Topic, drafts: Drafts, history: Attempt[], cards: CardRef[]) {
   const prev = history[history.length - 1]
   const givenTips = history.flatMap((a) => a.advice.tips.map((t) => t.expression))
+  const kind = tipKindFor(history.length)
   const tipBlock = (kind: TipKind) => `@@TIP ${kind}
 expression: ...
 meaning_ja: ...
@@ -78,15 +95,9 @@ B. REVISED: for each part, the learner's OWN answer, only lightly corrected.
    - Fix grammar mistakes and clearly unnatural phrases. Turn Japanese parts into simple, natural English.
    - Do NOT write a perfect model answer. Do NOT add new ideas or fancy words.
    - Skip a part if the learner left it empty.
-C. Exactly 3 tips, one of each kind, in this order. Each tip must be only ONE small step above the learner's
+C. TIPS: give 2 or 3 tips, ALL of the kind "${kind}". Each tip must be only ONE small step above the learner's
    current level: short, common, easy to say out loud. No rare or formal words.
-   - "better": one expression that would make THIS answer a little better.
-   - "paraphrase": find a word or phrase the learner REPEATED (e.g. "accept" used 3 times).
-     Give 2-3 simple alternatives so they can avoid repeating it. Put them in "expression" like
-     "accept → allow / approve / say yes to". In why_en, say what was repeated and how many times.
-     If nothing was repeated, pick a vague word they used (good, very, thing, etc.) and do the same.
-   - "extend": one expression that helps them KEEP TALKING longer (adding a point, giving another example,
-     looking at the other side, etc.). It must be a different kind of help from "better".
+   ${TIP_GUIDE[kind]}
    ${givenTips.length ? `Do not repeat these already given: ${givenTips.join(' / ')}` : ''}
    For each tip: meaning_ja = meaning in Japanese. why_en = why it helps, 1-2 easy English sentences (CEFR B1).
    why_ja = natural Japanese translation of why_en. example_en = one sentence using it for this task,
@@ -101,7 +112,9 @@ ${cards.length ? '@@USED\n...\n' : ''}${prev ? '@@IMPROVED_EN\n...\n@@IMPROVED_J
 ...
 @@REVISED summary
 ...
-${TIP_KINDS.map(tipBlock).join('\n')}
+${tipBlock(kind)}
+${tipBlock(kind)}
+(a third @@TIP ${kind} block if useful)
 @@END
 
 Write Japanese in natural, plain Japanese.`
@@ -159,6 +172,7 @@ export async function getAdvice(
   if (!SLOTS.some((s) => advice.revised[s]) && advice.tips.length === 0) {
     throw new GeminiError('Geminiの返事を読み取れませんでした。もう一度送ってください。')
   }
-  advice.tips = advice.tips.filter((t) => t.expression).slice(0, 3)
+  const kind = tipKindFor(history.length)
+  advice.tips = advice.tips.filter((t) => t.expression).slice(0, 3).map((t) => ({ ...t, kind }))
   return advice
 }

@@ -1,4 +1,4 @@
-import { TIP_LABEL, type Advice, type Drafts } from '../lib/advice'
+import { TIP_LABEL, type Advice, type Drafts, type Tip, type TipKind } from '../lib/advice'
 import { markChanges } from '../lib/diff'
 import { RANKS } from '../lib/ranks'
 import type { RankUp } from '../lib/records'
@@ -60,26 +60,42 @@ export default function AdviceView({ advice, drafts, streaming, rankUps }: Props
         </section>
       )}
 
-      {advice.tips.map((t, i) => (
-        <section key={i} className="advice-box">
-          <h3>{TIP_LABEL[t.kind ?? 'better']}</h3>
-          {t.expression && (
-            <p className="expression">
-              {t.expression} {t.meaning_ja && <small>{t.meaning_ja}</small>}
-            </p>
-          )}
-          {t.why_en && <p className="en">{t.why_en}</p>}
-          {t.why_ja && <p className="ja">{t.why_ja}</p>}
-          {t.example_en && (
-            <p className="example">
-              <span className="en">例：{t.example_en}</span>
-              {t.example_ja && <span className="ja">{t.example_ja}</span>}
-            </p>
-          )}
+      {groupByKind(advice.tips).map(([kind, tips]) => (
+        <section key={kind} className="advice-box">
+          <h3>{TIP_LABEL[kind]}</h3>
+          {tips.map((t, i) => (
+            <div key={i} className="tip">
+              {t.expression && (
+                <p className="expression">
+                  {t.expression} {t.meaning_ja && <small>{t.meaning_ja}</small>}
+                </p>
+              )}
+              {t.why_en && <p className="en">{t.why_en}</p>}
+              {t.why_ja && <p className="ja">{t.why_ja}</p>}
+              {t.example_en && (
+                <p className="example">
+                  <span className="en">例：{t.example_en}</span>
+                  {t.example_ja && <span className="ja">{t.example_ja}</span>}
+                </p>
+              )}
+            </div>
+          ))}
         </section>
       ))}
 
       {streaming && !nothingYet && <p className="thinking small-thinking"><span className="dots" /></p>}
     </div>
   )
+}
+
+// 同じ観点のアドバイスを1つの枠にまとめる（古い記録は観点が混ざっている）
+function groupByKind(tips: Tip[]): [TipKind, Tip[]][] {
+  const groups: [TipKind, Tip[]][] = []
+  for (const t of tips) {
+    const kind = t.kind ?? 'better'
+    const last = groups[groups.length - 1]
+    if (last && last[0] === kind) last[1].push(t)
+    else groups.push([kind, [t]])
+  }
+  return groups
 }
