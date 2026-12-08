@@ -111,3 +111,4 @@ details summary { cursor: pointer; }
 .card-head small { color: #777; margin-left: 4px; }
 .card-body { padding: 0 14px 10px; }
 .key-ok { font-weight: bold; color: var(--accent); margin: 6px 0; }
+.sync-warning { width: 100%; border: 1px solid #f0c0bb; background: #fdeceb; color: #b3261e; border-radius: 10px; padding: 8px; margin-bottom: 12px; font-size: 14px; }

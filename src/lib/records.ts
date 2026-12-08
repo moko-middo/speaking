@@ -2,6 +2,7 @@
 import type { Drafts, Tip } from './advice'
 import { MAX_RANK } from './ranks'
 import { load, save } from './storage'
+import { scheduleSync } from './sync'
 import { TOPICS, type Topic } from './topics'
 
 export type Speech = {
@@ -43,6 +44,7 @@ export function finishSpeech(topicId: string, attempts: number, text: Drafts, or
     cards.push({ ...t, id: newId(), topicId, createdAt: now, rank: 0, usedIn: [] })
   }
   save(CARDS, cards)
+  scheduleSync()
 }
 
 // このお題で判定してよいカード：育て中で、別のお題でもらったもの、このお題でまだ上がっていないもの
@@ -59,7 +61,10 @@ export function rankUp(topicId: string, cardIds: string[]): RankUp[] {
     ups.push({ cardId: c.id, expression: c.expression, from: c.rank, to: c.rank + 1 })
     return { ...c, rank: c.rank + 1, usedIn: [...c.usedIn, topicId] }
   })
-  if (ups.length) save(CARDS, cards)
+  if (ups.length) {
+    save(CARDS, cards)
+    scheduleSync()
+  }
   return ups
 }
 

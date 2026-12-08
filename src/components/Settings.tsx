@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { callGemini, getGeminiKey, setGeminiKey } from '../lib/gemini'
+import SyncSettings from './SyncSettings'
 
 export default function Settings() {
   const [key, setKey] = useState(getGeminiKey)
@@ -82,7 +83,7 @@ export default function Settings() {
           </p>
         </details>
       </section>
-      <p className="note">記録の同期の設定は、あとでここに追加します。</p>
+      <SyncSettings />
     </div>
   )
 }
