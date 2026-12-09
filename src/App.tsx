@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { STORAGE_SYNCED, scheduleSync, syncNow } from './lib/sync'
 import { ensureEarnings, totalEarned, yen } from './lib/earnings'
 import EarningsPage from './components/EarningsPage'
+import GuidePage from './components/GuidePage'
 import { useSyncConfig } from './components/SyncSettings'
 import Practice from './components/Practice'
 import Settings from './components/Settings'
@@ -23,6 +24,7 @@ export default function App() {
   const [dataVersion, setDataVersion] = useState(0)
   const sync = useSyncConfig()
   const [showEarnings, setShowEarnings] = useState(false)
+  const [showGuide, setShowGuide] = useState(false)
   const [total, setTotal] = useState(() => {
     // これまでの分も含めて、かせいだ記録を足りない分だけ足す
     if (ensureEarnings().length) scheduleSync()
@@ -75,17 +77,18 @@ export default function App() {
             ⚠️ 同期できていません（設定を見る）
           </button>
         )}
-        {!showEarnings && tab === 'practice' && <Practice />}
-        {!showEarnings && tab === 'speeches' && <Speeches key={dataVersion} />}
-        {!showEarnings && tab === 'cards' && <Cards key={dataVersion} />}
-        {!showEarnings && tab === 'settings' && <Settings />}
+        {showGuide && !showEarnings && <GuidePage onBack={() => setShowGuide(false)} />}
+        {!showEarnings && !showGuide && tab === 'practice' && <Practice onGuide={() => setShowGuide(true)} />}
+        {!showEarnings && !showGuide && tab === 'speeches' && <Speeches key={dataVersion} />}
+        {!showEarnings && !showGuide && tab === 'cards' && <Cards key={dataVersion} />}
+        {!showEarnings && !showGuide && tab === 'settings' && <Settings />}
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (
           <button
             key={t.id}
             className={t.id === tab ? 'active' : ''}
-            onClick={() => (setTab(t.id), setShowEarnings(false))}
+            onClick={() => (setTab(t.id), setShowEarnings(false), setShowGuide(false))}
           >
             <span className="tab-icon">{t.icon}</span>
             <span>{t.label}</span>

@@ -1,6 +1,6 @@
 import { callGemini, GeminiError } from './gemini'
 import type { RankUp } from './records'
-import { SLOTS, SLOT_LABEL, TYPE_LABEL, type Slot, type Topic } from './topics'
+import { KIND_LABEL, SLOTS, SLOT_EN, TYPE_LABEL, type Kind, type Slot, type Topic } from './topics'
 
 export type Drafts = Record<Slot, string>
 
@@ -40,6 +40,17 @@ function showDrafts(d: Drafts) {
   return SLOTS.map((s) => `[${s}] ${d[s].trim() || '(empty)'}`).join('\n')
 }
 
+// 型ごとの、話し方の型と、直すときに見るところ
+const KIND_GUIDE: Record<Kind, string> = {
+  argue: `ARGUE: support a clear opinion with reasons and an example. Good answers are logical and easy to follow.`,
+  narrate: `NARRATE: tell a story in time order. Good answers are easy to follow in order, and the listener can
+picture the scene (who, where, what they saw and felt).`,
+  explain: `EXPLAIN: help a listener who knows nothing about it understand. Good answers give the big picture first,
+then clear points in a good order, with no unexplained jargon.`,
+  negotiate: `NEGOTIATE: move the other person (persuade, decline, complain, ask) while keeping a good relationship.
+Good answers show respect for the other side, are clear about what the speaker wants, and offer a way forward.`,
+}
+
 // 何回目の送信か（0から数える）で、アドバイスの観点を1つに決める
 // 1回目：もう少し良くする → 2回目：くり返しの言い換え → 3回目：話を広げる → 4回目からまた1回目の観点
 export const tipKindFor = (attemptIndex: number): TipKind => TIP_KINDS[attemptIndex % TIP_KINDS.length]
@@ -76,8 +87,9 @@ broken sentences, and some Japanese words where they could not find the English.
 
 # Task (situation, in Japanese)
 ${topic.situation}
-Type: ${TYPE_LABEL[topic.type]} / How to say it: ${topic.tone}
-The answer has 4 parts: ${SLOTS.map((s) => `${s} (${SLOT_LABEL[s]})`).join(', ')}.
+${topic.type === 'custom' ? 'The learner chose this topic themselves.\n' : ''}Style: ${KIND_LABEL[topic.kind]} / ${TYPE_LABEL[topic.type]}${topic.tone ? ` / How to say it: ${topic.tone}` : ''}
+${KIND_GUIDE[topic.kind]}
+The answer has 4 parts: ${SLOTS.map((s) => `${s} = ${SLOT_EN[topic.kind][s]}`).join(', ')}.
 
 # The learner's answer (attempt ${history.length + 1})
 ${showDrafts(drafts)}
@@ -93,6 +105,7 @@ ${cards.length ? `0. USED: which practicing expressions did the learner use natu
 B. REVISED: for each part, the learner's OWN answer, only lightly corrected.
    - Keep the learner's words, ideas, order, and level as much as possible.
    - Fix grammar mistakes and clearly unnatural phrases. Turn Japanese parts into simple, natural English.
+   - Small changes that make it work better in the ${topic.kind.toUpperCase()} style above are OK.
    - Do NOT write a perfect model answer. Do NOT add new ideas or fancy words.
    - Skip a part if the learner left it empty.
 C. TIPS: give 2 or 3 tips, ALL of the kind "${kind}". Each tip must be only ONE small step above the learner's

@@ -6,13 +6,17 @@ import {
   type Speech,
 } from '../lib/records'
 import { load, save } from '../lib/storage'
-import { SLOTS, SLOT_LABEL, TOPICS, TYPE_LABEL, hintsFor, type Slot, type Topic } from '../lib/topics'
+import {
+  DOMAIN_LABEL, KINDS, KIND_DESC, KIND_ICON, KIND_LABEL, SLOTS, TYPE_LABEL, addMyTopic, findTopic, hintsFor, slotLabel,
+  type Kind, type Slot, type Topic,
+} from '../lib/topics'
 import AdviceView from './AdviceView'
 import { ensureEarnings, yen, type Earning } from '../lib/earnings'
 import SpeechText from './SpeechText'
 
 const EMPTY: Drafts = { opinion: '', reason: '', example: '', summary: '' }
 const KEY = 'speaking.practice'
+const DRILL = 'speaking.drill' // 最後に選んだ型
 
 // writing：話している / advice：アドバイスを読んでいる / done：完成した
 type Phase = 'writing' | 'advice' | 'done'
@@ -24,29 +28,33 @@ type Saved = { topicId: string; drafts: Drafts; history?: Attempt[]; phase?: Pha
 // 送信中の返事。届いた文字（raw）を、shown の文字数まで少しずつ見せる
 type Pending = { drafts: Drafts; cards: CardRef[]; raw: string; shown: number; final?: Advice; error?: string }
 
-const fresh = (excludeId?: string): State => ({
-  topic: newTopic(excludeId), drafts: EMPTY, history: [], phase: 'writing',
+const fresh = (kind: Kind, excludeId?: string): State => ({
+  topic: newTopic(kind, excludeId), drafts: EMPTY, history: [], phase: 'writing',
 })
 
 function initial(): State {
   const s = load<Saved | null>(KEY, null)
-  const topic = s && TOPICS.find((t) => t.id === s.topicId)
-  if (!s || !topic || s.phase === 'done') return fresh(s?.topicId)
+  const topic = s && findTopic(s.topicId)
+  if (!s || !topic || s.phase === 'done') return fresh(topic?.kind ?? load<Kind>(DRILL, 'argue'), s?.topicId)
   return {
     topic, drafts: { ...EMPTY, ...s.drafts }, history: s.history ?? [], phase: s.phase ?? 'writing', review: s.review,
   }
 }
 
-export default function Practice() {
+export default function Practice({ onGuide }: { onGuide: () => void }) {
   const [state, setState] = useState(initial)
   const [pending, setPending] = useState<Pending | null>(null)
   const [earned, setEarned] = useState<Earning | null>(null) // 完成でかせいだ分（完成の画面に出す）
   const { topic, drafts, history, phase, review } = state
+  const kind = topic.kind
+  const [writingOwn, setWritingOwn] = useState(false) // 自分でお題を決めているところ
+  const [own, setOwn] = useState('')
   const last = history[history.length - 1]
 
   useEffect(() => {
     save<Saved>(KEY, { topicId: topic.id, drafts, history, phase, review })
-  }, [topic.id, drafts, history, phase, review])
+    save<Kind>(DRILL, topic.kind)
+  }, [topic.id, topic.kind, drafts, history, phase, review])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -93,7 +101,27 @@ export default function Practice() {
   const skip = () => {
     if (started && !confirm('このお題の内容は消えます。別のお題にしますか？')) return
     setPending(null)
-    setState(fresh(topic.id))
+    setState(fresh(kind, topic.id))
+  }
+
+  // 型（ドリル）を切りかえる
+  const chooseKind = (k: Kind) => {
+    if (k === kind && !review) return
+    if (started && !confirm('いまのお題の内容は消えます。ドリルを切りかえますか？')) return
+    setPending(null)
+    setWritingOwn(false)
+    setState(fresh(k))
+  }
+
+  // 自分で決めたお題で始める
+  const startOwn = () => {
+    const text = own.trim()
+    if (!text) return
+    if (started && !confirm('いまのお題の内容は消えます。自分のお題に切りかえますか？')) return
+    setPending(null)
+    setState({ topic: addMyTopic(kind, text), drafts: EMPTY, history: [], phase: 'writing' })
+    setOwn('')
+    setWritingOwn(false)
   }
 
   const startReview = () => {
@@ -132,7 +160,7 @@ export default function Practice() {
   if (phase === 'done') {
     const ups = history.flatMap((a) => a.rankUps ?? [])
     return (
-      <div className="practice done">
+      <div className={`practice done kind-${kind}`}>
         <p className="big">🎉 完成しました！</p>
         {earned && (
           <div className="earned">
@@ -153,16 +181,16 @@ export default function Practice() {
             <div className="compare-cols">
               <div>
                 <h4>前回（{new Date(previous.createdAt).toLocaleDateString('ja-JP')}）</h4>
-                <SpeechText text={previous.text} />
+                <SpeechText text={previous.text} kind={kind} />
               </div>
               <div>
                 <h4>今回</h4>
-                <SpeechText text={last.advice.revised} />
+                <SpeechText text={last.advice.revised} kind={kind} />
               </div>
             </div>
           </section>
         )}
-        <button className="primary" onClick={() => (setEarned(null), setState(fresh(topic.id)))}>
+        <button className="primary" onClick={() => (setEarned(null), setState(fresh(kind, topic.id)))}>
           次のお題へ
         </button>
       </div>
@@ -170,7 +198,23 @@ export default function Practice() {
   }
 
   return (
-    <div className="practice">
+    <div className={`practice kind-${kind}`}>
+      {phase === 'writing' && !pending && history.length === 0 && (
+        <section className="drills">
+          <div className="drill-buttons">
+            {KINDS.map((k) => (
+              <button key={k} className={`drill kind-${k} ${k === kind ? 'active' : ''}`} onClick={() => chooseKind(k)}>
+                <span className="drill-icon">{KIND_ICON[k]}</span>
+                <span className="drill-name">{KIND_LABEL[k]}</span>
+              </button>
+            ))}
+          </div>
+          <p className="drill-desc">
+            {KIND_ICON[kind]} <b>{KIND_LABEL[kind]}</b>：{KIND_DESC[kind]}
+            <button className="link" onClick={onGuide}>4つの型の考え方 ›</button>
+          </p>
+        </section>
+      )}
       {phase === 'writing' && !pending && nextReview && !started && (
         <section className="review-banner">
           <p>
@@ -185,15 +229,31 @@ export default function Practice() {
       <section className="topic-card">
         <div className="badges">
           {review && <span className="badge review">{REVIEW_LABEL[review.stage]}</span>}
-          <span className="badge">{topic.domain === 'business' ? '仕事' : '社会・暮らし'}</span>
-          <span className="badge">{TYPE_LABEL[topic.type]}</span>
+          <span className="badge kind">{KIND_ICON[kind]} {KIND_LABEL[kind]}</span>
+          <span className="badge">{DOMAIN_LABEL[topic.domain]}</span>
+          {topic.type !== 'custom' && <span className="badge">{TYPE_LABEL[topic.type]}</span>}
           {history.length > 0 && (
             <span className="badge">{history.length + (phase === 'writing' || pending ? 1 : 0)}回目</span>
           )}
         </div>
         <p className="situation">{topic.situation}</p>
-        <p className="tone">💬 {topic.tone}</p>
-        <button className="link" onClick={skip}>別のお題にする ⟳</button>
+        {topic.tone && <p className="tone">💬 {topic.tone}</p>}
+        {phase === 'writing' && !pending && history.length === 0 && (
+          <div className="topic-actions">
+            <button className="link" onClick={skip}>🎲 別のお題にする</button>
+            <button className="link" onClick={() => setWritingOwn((v) => !v)}>✏️ 自分でお題を決める</button>
+          </div>
+        )}
+        {writingOwn && (
+          <div className="own-topic">
+            <p className="small">{KIND_LABEL[kind]}の型で話したいお題を書いてください。（例：今日の会議で思ったこと）</p>
+            <textarea rows={2} value={own} onChange={(e) => setOwn(e.target.value)} placeholder="どんなことを話しますか？" />
+            <div className="actions">
+              <button className="secondary" onClick={() => setWritingOwn(false)}>やめる</button>
+              <button className="primary" disabled={!own.trim()} onClick={startOwn}>このお題で話す</button>
+            </div>
+          </div>
+        )}
       </section>
 
       {pending && (
@@ -201,6 +261,7 @@ export default function Practice() {
           <AdviceView
             advice={parseAdvice(pending.raw.slice(0, pending.shown), pending.cards)}
             drafts={pending.drafts}
+            kind={kind}
             streaming={!pending.error}
           />
           {pending.error && (
@@ -216,7 +277,7 @@ export default function Practice() {
 
       {!pending && phase === 'advice' && last && (
         <>
-          <AdviceView advice={last.advice} drafts={last.drafts} rankUps={last.rankUps} />
+          <AdviceView advice={last.advice} drafts={last.drafts} kind={kind} rankUps={last.rankUps} />
           <div className="actions">
             <button className="secondary" onClick={again}>🎤 もう一度話す</button>
             <button className="primary" onClick={finish}>✅ これで完成</button>
@@ -230,14 +291,14 @@ export default function Practice() {
             <details className="prev">
               <summary>前回のスピーチを見る（{new Date(previous.createdAt).toLocaleDateString('ja-JP')}）</summary>
               <div className="advice-box">
-                <SpeechText text={previous.text} />
+                <SpeechText text={previous.text} kind={kind} />
               </div>
             </details>
           )}
           {last && (
             <details className="prev">
               <summary>前回のアドバイスを見る</summary>
-              <AdviceView advice={last.advice} drafts={last.drafts} />
+              <AdviceView advice={last.advice} drafts={last.drafts} kind={kind} />
             </details>
           )}
           {suggestions.length > 0 && (
@@ -253,9 +314,9 @@ export default function Practice() {
           )}
           {SLOTS.map((slot) => (
             <section key={slot} className="slot">
-              <h3>{SLOT_LABEL[slot]}</h3>
+              <h3>{slotLabel(kind, slot)}</h3>
               <div className="hints">
-                {hintsFor(topic.type, slot).map((h) => (
+                {hintsFor(topic, slot).map((h) => (
                   <button key={h} className="hint" onClick={() => addHint(slot, h)}>
                     {h}
                   </button>

@@ -3,7 +3,7 @@ import type { Drafts, Tip } from './advice'
 import { MAX_RANK } from './ranks'
 import { load, save } from './storage'
 import { scheduleSync } from './sync'
-import { TOPICS, type Topic } from './topics'
+import { TOPICS, findTopic, type Kind, type Topic } from './topics'
 
 export type Speech = {
   id: string
@@ -93,7 +93,7 @@ export function dueReviews(now = Date.now()): Review[] {
   for (const [topicId, list] of byTopic) {
     const stage = list.length - 1 // 1回完成→1週間後、2回完成→1か月後
     if (stage >= REVIEW_AFTER.length) continue
-    const topic = TOPICS.find((t) => t.id === topicId)
+    const topic = findTopic(topicId)
     if (!topic) continue
     const sorted = [...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     const dueAt = Date.parse(sorted[0].createdAt) + REVIEW_AFTER[stage]
@@ -102,10 +102,11 @@ export function dueReviews(now = Date.now()): Review[] {
   return out.sort((a, b) => a.dueAt - b.dueAt)
 }
 
-// まだ完成していないお題からランダムに選ぶ（全部終わっていたら全体から）
-export function newTopic(excludeId?: string): Topic {
+// その型の、まだ完成していないお題からランダムに選ぶ（全部終わっていたらその型の全体から）
+export function newTopic(kind: Kind, excludeId?: string): Topic {
   const done = new Set(loadSpeeches().map((s) => s.topicId))
-  let pool = TOPICS.filter((t) => !done.has(t.id) && t.id !== excludeId)
-  if (pool.length === 0) pool = TOPICS.filter((t) => t.id !== excludeId)
+  const all = TOPICS.filter((t) => t.kind === kind && !t.retired && t.id !== excludeId)
+  let pool = all.filter((t) => !done.has(t.id))
+  if (pool.length === 0) pool = all
   return pool[Math.floor(Math.random() * pool.length)]
 }

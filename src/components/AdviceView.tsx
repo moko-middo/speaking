@@ -3,12 +3,12 @@ import { markChanges } from '../lib/diff'
 import { RANKS } from '../lib/ranks'
 import type { RankUp } from '../lib/records'
 import { PRICE, yen } from '../lib/earnings'
-import { SLOTS, SLOT_LABEL } from '../lib/topics'
+import { SLOTS, slotLabel, type Kind } from '../lib/topics'
 
-type Props = { advice: Advice; drafts: Drafts; streaming?: boolean; rankUps?: RankUp[] }
+type Props = { advice: Advice; drafts: Drafts; kind: Kind; streaming?: boolean; rankUps?: RankUp[] }
 
 // 自分の答え → 少しだけ直したもの（直した単語に印）、そのあとに3種類のアドバイス
-export default function AdviceView({ advice, drafts, streaming, rankUps }: Props) {
+export default function AdviceView({ advice, drafts, kind, streaming, rankUps }: Props) {
   const slots = SLOTS.filter((s) => advice.revised[s]?.trim())
   const nothingYet = !advice.improved_en && slots.length === 0 && advice.tips.length === 0
 
@@ -48,7 +48,7 @@ export default function AdviceView({ advice, drafts, streaming, rankUps }: Props
           </p>
           {slots.map((s) => (
             <div key={s} className="revised">
-              <h4>{SLOT_LABEL[s]}</h4>
+              <h4>{slotLabel(kind, s)}</h4>
               <p className="mine">{drafts[s]}</p>
               <p className="en">
                 {markChanges(drafts[s], advice.revised[s]).map((p, i) => (
