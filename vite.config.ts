@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'スピーキング練習',
         short_name: 'speaking',
         description: '1つの話題を長く話せるようになる練習アプリ',
-        theme_color: '#6b5aa6',
+        theme_color: '#2f6f5e',
         background_color: '#fbf8f1',
         display: 'standalone',
         start_url: base,
