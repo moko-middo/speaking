@@ -4,6 +4,7 @@ import { load, save } from './storage'
 
 const MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest']
 const KEY_STORAGE = 'speaking.geminiKey'
+const PREFERRED_KEY = 'speaking.geminiModel' // 前回うまくいったモデル
 
 // キーはこのブラウザの中にだけ保存する
 export const getGeminiKey = () => load<string>(KEY_STORAGE, '')
@@ -73,7 +74,10 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
   let last = ''
   // 送り方：ヘッダーで送る → だめならURLに付けて送る（新しい「AQ.」のキーのため）
   let useQuery = false
-  for (const model of MODELS) {
+  // 前回うまく返事をくれたモデルから試す（いつものモデルが混んでいて止まりがちなときのため）
+  const preferred = load<string>(PREFERRED_KEY, '')
+  const order = MODELS.includes(preferred) ? [preferred, ...MODELS.filter((m) => m !== preferred)] : MODELS
+  for (const model of order) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctrl = new AbortController()
       // 返事が始まるまでは25秒で見切って次のモデルへ。始まってからは、60秒とぎれたら打ち切る
@@ -108,7 +112,7 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
           if (!stream) {
             const data = await res.json()
             const text = textOf(data)
-            if (text) return text
+            if (text) return (save(PREFERRED_KEY, model), text)
             last = `${model}: 返事が空でした`
           } else {
             // 少しずつ届く返事を読む
@@ -136,7 +140,7 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
                 }
               }
             }
-            if (received) return received
+            if (received) return (save(PREFERRED_KEY, model), received)
             last = `${model}: 返事が空でした`
           }
         } else if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) {
