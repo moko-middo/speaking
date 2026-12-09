@@ -13,6 +13,14 @@ export class GeminiError extends Error {}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+// 返事の前の「考える時間」を短くする設定。モデルの世代で書き方がちがうので、断られたら次を試す
+// （新しい世代：thinkingLevel / ひとつ前の世代：thinkingBudget / どちらもだめなら設定なし）
+const THINKING: (object | null)[] = [{ thinkingLevel: 'minimal' }, { thinkingBudget: 0 }, null]
+const THINKING_KEY = 'speaking.geminiThinking' // モデルごとに、通った設定の番号を覚えておく
+const thinkingIndex = (model: string) => load<Record<string, number>>(THINKING_KEY, {})[model] ?? 0
+const rememberThinking = (model: string, i: number) =>
+  save(THINKING_KEY, { ...load<Record<string, number>>(THINKING_KEY, {}), [model]: i })
+
 type Options = {
   schema?: object // JSONで返してほしいとき
   onText?: (soFar: string) => void // 指定すると、文字が届くたびに呼ばれる（少しずつ表示）
@@ -22,9 +30,12 @@ export async function callGemini(prompt: string, opts: Options = {}): Promise<st
   const key = getGeminiKey()
   if (!key) throw new GeminiError('Geminiのキーが入っていません。「設定」タブで入力してください。')
 
-  const body: Record<string, unknown> = { contents: [{ parts: [{ text: prompt }] }] }
-  if (opts.schema) {
-    body.generationConfig = { responseMimeType: 'application/json', responseSchema: opts.schema }
+  const bodyFor = (model: string) => {
+    const config: Record<string, unknown> = {}
+    if (opts.schema) Object.assign(config, { responseMimeType: 'application/json', responseSchema: opts.schema })
+    const thinking = THINKING[thinkingIndex(model)]
+    if (thinking) config.thinkingConfig = thinking
+    return { contents: [{ parts: [{ text: prompt }] }], generationConfig: config }
   }
   const stream = !!opts.onText
 
@@ -48,7 +59,7 @@ export async function callGemini(prompt: string, opts: Options = {}): Promise<st
           headers: useQuery
             ? { 'Content-Type': 'application/json' }
             : { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-          body: JSON.stringify(body),
+          body: JSON.stringify(bodyFor(model)),
           signal: ctrl.signal,
         })
         if (res.ok) {
@@ -88,6 +99,13 @@ export async function callGemini(prompt: string, opts: Options = {}): Promise<st
           const detail = await res.text()
           if (!useQuery && (res.status === 401 || res.status === 403)) {
             useQuery = true // 別の送り方でもう一度
+            attempt--
+            continue
+          }
+          // 考える時間の設定がこのモデルに合わないときは、次の書き方でもう一度
+          const ti = thinkingIndex(model)
+          if (res.status === 400 && /thinking/i.test(detail) && ti < THINKING.length - 1) {
+            rememberThinking(model, ti + 1)
             attempt--
             continue
           }

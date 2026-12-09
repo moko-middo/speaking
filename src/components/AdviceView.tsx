@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { TIP_LABEL, type Advice, type Drafts, type Tip, type TipKind } from '../lib/advice'
 import { markChanges } from '../lib/diff'
 import { RANKS } from '../lib/ranks'
@@ -17,6 +18,7 @@ export default function AdviceView({ advice, drafts, kind, streaming, rankUps }:
       {streaming && nothingYet && (
         <p className="thinking">
           あなたの答えを読んでいます<span className="dots" />
+          <Seconds />
         </p>
       )}
 
@@ -100,4 +102,14 @@ function groupByKind(tips: Tip[]): [TipKind, Tip[]][] {
     else groups.push([kind, [t]])
   }
   return groups
+}
+
+// 待っている秒数
+function Seconds() {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const id = setInterval(() => setN((v) => v + 1), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return n >= 3 ? <small className="seconds">（{n}秒）</small> : null
 }

@@ -159,3 +159,4 @@ details summary { cursor: pointer; }
 .guide-table th { background: #f6f1e3; }
 .guide-notes { padding-left: 20px; font-size: 14px; }
 .guide-notes li { margin-bottom: 6px; }
+.seconds { color: #888; margin-left: 6px; }
