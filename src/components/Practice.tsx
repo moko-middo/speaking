@@ -13,6 +13,8 @@ import {
 import AdviceView from './AdviceView'
 import { ensureEarnings, yen, type Earning } from '../lib/earnings'
 import SpeechText from './SpeechText'
+import ColumnCard from './ColumnCard'
+import { columnFor } from '../lib/columns'
 
 const EMPTY: Drafts = { opinion: '', reason: '', example: '', summary: '' }
 const KEY = 'speaking.practice'
@@ -263,6 +265,7 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
             kind={kind}
             streaming={!pending.error}
           />
+          {!pending.error && <ColumnCard column={columnFor(topic, history.length)} />}
           {pending.error && (
             <>
               <p className="error">{pending.error}</p>
@@ -281,6 +284,10 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
             <button className="secondary" onClick={again}>🎤 もう一度話す</button>
             <button className="primary" onClick={finish}>✅ これで完成</button>
           </div>
+          <details className="prev">
+            <summary>☕ さっきのコラムをもう一度読む</summary>
+            <ColumnCard column={columnFor(topic, history.length - 1)} />
+          </details>
         </>
       )}
 
