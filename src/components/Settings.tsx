@@ -18,9 +18,10 @@ export default function Settings() {
     setGeminiKey(key)
     setTesting(true)
     setMsg('')
+    const t0 = performance.now()
     try {
       await callGemini('Reply with just: OK')
-      setMsg('✅ つながりました。')
+      setMsg(`✅ つながりました。（${((performance.now() - t0) / 1000).toFixed(1)}秒）`)
       setEditing(false)
     } catch (e) {
       setMsg(`❌ ${e instanceof Error ? e.message : String(e)}`)
@@ -102,6 +103,8 @@ function GeminiLogView() {
       {logs.map((l) => (
         <div key={l.at} className="log-call">
           <b>{new Date(l.at).toLocaleString('ja-JP')}</b>
+          {l.hidden && <p className="small">⚠️ 待っている間に、アプリが裏に回りました</p>}
+          {l.offline && <p className="small">⚠️ 待っている間に、電波が切れていました</p>}
           {l.steps.map((st, i) => (
             <p key={i} className="small">
               {i + 1}. {st.model}（考える設定 {st.thinking}）→ {st.result}<br />

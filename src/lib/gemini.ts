@@ -36,15 +36,23 @@ export type GeminiStep = {
   firstText?: number // 画面に出す文字が最初に届くまで
   end: number
 }
-export type GeminiLog = { at: string; steps: GeminiStep[] }
+export type GeminiLog = { at: string; steps: GeminiStep[]; hidden?: boolean; offline?: boolean }
 const LOG_KEY = 'speaking.geminiLog'
 export const loadGeminiLog = () => load<GeminiLog[]>(LOG_KEY, [])
 
 export async function callGemini(prompt: string, opts: Options = {}): Promise<string> {
   const log: GeminiLog = { at: new Date().toISOString(), steps: [] }
+  // 待っている間にアプリを離れたか（スマホは裏に回ると通信が止まることがある）・電波がなかったか
+  const onHide = () => document.visibilityState === 'hidden' && (log.hidden = true)
+  const onOffline = () => (log.offline = true)
+  document.addEventListener('visibilitychange', onHide)
+  window.addEventListener('offline', onOffline)
+  if (!navigator.onLine) log.offline = true
   try {
     return await callGeminiInner(prompt, opts, log.steps)
   } finally {
+    document.removeEventListener('visibilitychange', onHide)
+    window.removeEventListener('offline', onOffline)
     save(LOG_KEY, [log, ...loadGeminiLog()].slice(0, 5))
   }
 }
@@ -68,7 +76,8 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
   for (const model of MODELS) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctrl = new AbortController()
-      let timer = setTimeout(() => ctrl.abort(), 60_000)
+      // 返事が始まるまでは25秒で見切って次のモデルへ。始まってからは、60秒とぎれたら打ち切る
+      let timer = setTimeout(() => ctrl.abort(), 25_000)
       let received = ''
       const t0 = performance.now()
       const ms = () => Math.round(performance.now() - t0)
@@ -93,6 +102,8 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
         })
         step.headers = ms()
         step.result = String(res.status)
+        clearTimeout(timer)
+        timer = setTimeout(() => ctrl.abort(), 60_000)
         if (res.ok) {
           if (!stream) {
             const data = await res.json()
@@ -154,8 +165,14 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
         if (e instanceof GeminiError) throw e
         // 途中まで表示したあとで切れたときは、やり直さずに知らせる
         if (received) throw new GeminiError('通信が途中で切れました。もう一度送ってください。')
-        last = `${model}: ${e instanceof Error ? e.message : String(e)}`
-        step.result = ctrl.signal.aborted ? '60秒で打ち切り' : `通信エラー`
+        const msg = e instanceof Error ? e.message : String(e)
+        last = `${model}: ${msg}`
+        const noReply = ctrl.signal.aborted && step.headers === undefined
+        step.result = !ctrl.signal.aborted ? `通信エラー（${msg.slice(0, 60)}）`
+          : noReply ? '25秒たっても返事が始まらない' : '返事が60秒とぎれた'
+        step.end = ms()
+        clearTimeout(timer)
+        if (noReply) break // このモデルは今つかまらないので、すぐ次のモデルへ
       } finally {
         step.end = ms()
         clearTimeout(timer)
