@@ -29,6 +29,7 @@ export type Advice = {
   improved_en: string // 前より良くなった点（1回目は空）
   improved_ja: string
   used: string[] // 育て中のカードのうち、自分から使えたもの（カードのID）
+  incomplete?: boolean // 返事が途中で止まった
 }
 
 export type Attempt = { drafts: Drafts; advice: Advice; rankUps?: RankUp[] }
@@ -180,8 +181,12 @@ export async function getAdvice(
   cards: CardRef[],
   onText: (soFar: string) => void,
 ): Promise<Advice> {
-  const text = await callGemini(buildPrompt(topic, drafts, history, cards), { onText })
+  const text = await callGemini(buildPrompt(topic, drafts, history, cards), {
+    onText,
+    complete: (t) => /^@@END/m.test(t),
+  })
   const advice = parseAdvice(text, cards)
+  if (!/^@@END/m.test(text)) advice.incomplete = true
   if (!SLOTS.some((s) => advice.revised[s]) && advice.tips.length === 0) {
     throw new GeminiError('Geminiの返事を読み取れませんでした。もう一度送ってください。')
   }

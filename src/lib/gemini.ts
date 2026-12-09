@@ -25,6 +25,7 @@ const rememberThinking = (model: string, i: number) =>
 type Options = {
   schema?: object // JSONで返してほしいとき
   onText?: (soFar: string) => void // 指定すると、文字が届くたびに呼ばれる（少しずつ表示）
+  complete?: (text: string) => boolean // 返事が最後まで届いたかを見分ける（届いていなければ次のモデルで）
 }
 
 // ---- 時間がかかった場所を調べるための記録（設定タブで見られる。キーや文章は入れない） ----
@@ -36,6 +37,7 @@ export type GeminiStep = {
   firstChunk?: number // 最初のかたまりが届くまで（考え中のメモも含む）
   firstText?: number // 画面に出す文字が最初に届くまで
   end: number
+  finish?: string // 返事が終わった理由（STOP なら正常）
 }
 export type GeminiLog = { at: string; steps: GeminiStep[]; hidden?: boolean; offline?: boolean }
 const LOG_KEY = 'speaking.geminiLog'
@@ -63,7 +65,7 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
   if (!key) throw new GeminiError('Geminiのキーが入っていません。「設定」タブで入力してください。')
 
   const bodyFor = (model: string) => {
-    const config: Record<string, unknown> = {}
+    const config: Record<string, unknown> = { maxOutputTokens: 8192 }
     if (opts.schema) Object.assign(config, { responseMimeType: 'application/json', responseSchema: opts.schema })
     const thinking = THINKING[thinkingIndex(model)]
     if (thinking) config.thinkingConfig = thinking
@@ -77,6 +79,7 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
   // 前回うまく返事をくれたモデルから試す（いつものモデルが混んでいて止まりがちなときのため）
   const preferred = load<string>(PREFERRED_KEY, '')
   const order = MODELS.includes(preferred) ? [preferred, ...MODELS.filter((m) => m !== preferred)] : MODELS
+  let partial = '' // 途中で止まった返事（ほかのモデルでもだめだったときに使う）
   for (const model of order) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctrl = new AbortController()
@@ -119,6 +122,20 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
             const reader = res.body!.getReader()
             const decoder = new TextDecoder()
             let buf = ''
+            const handle = (ev: string) => {
+              const line = ev.split(/\r?\n/).find((l) => l.startsWith('data:'))
+              if (!line) return
+              try {
+                const data = JSON.parse(line.slice(5))
+                const finish = data?.candidates?.[0]?.finishReason
+                if (finish) step.finish = finish
+                received += textOf(data)
+                if (received) step.firstText ??= ms()
+                opts.onText!(received)
+              } catch {
+                /* 途中の切れ端は無視 */
+              }
+            }
             for (;;) {
               const { done, value } = await reader.read()
               if (done) break
@@ -128,19 +145,17 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
               buf += decoder.decode(value, { stream: true })
               const events = buf.split(/\r?\n\r?\n/)
               buf = events.pop() ?? ''
-              for (const ev of events) {
-                const line = ev.split(/\r?\n/).find((l) => l.startsWith('data:'))
-                if (!line) continue
-                try {
-                  received += textOf(JSON.parse(line.slice(5)))
-                  if (received) step.firstText ??= ms()
-                  opts.onText!(received)
-                } catch {
-                  /* 途中の切れ端は無視 */
-                }
-              }
+              events.forEach(handle)
             }
-            if (received) return (save(PREFERRED_KEY, model), received)
+            if (buf.trim()) handle(buf) // 最後のかたまり（区切りの空行がないとき）
+            if (received && (!opts.complete || opts.complete(received))) return (save(PREFERRED_KEY, model), received)
+            if (received) {
+              // 途中で止まった返事。次のモデルでやり直す（だめなら途中までを返す）
+              step.result = `途中で止まった（${step.finish ?? '理由不明'}）`
+              partial = received.length > partial.length ? received : partial
+              last = `${model}: 返事が途中で止まりました`
+              break
+            }
             last = `${model}: 返事が空でした`
           }
         } else if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 404) {
@@ -184,6 +199,7 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
       if (attempt === 0) await sleep(3000)
     }
   }
+  if (partial) return partial
   throw new GeminiError(`Geminiが混んでいて返事がありません。少し待ってからもう一度送ってください。（${last}）`)
 }
 

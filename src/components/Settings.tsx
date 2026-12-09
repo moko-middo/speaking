@@ -108,7 +108,7 @@ function GeminiLogView() {
           {l.steps.map((st, i) => (
             <p key={i} className="small">
               {i + 1}. {st.model}（考える設定 {st.thinking}）→ {st.result}<br />
-              返事の始まり {sec(st.headers)}・最初のかたまり {sec(st.firstChunk)}・最初の文字 {sec(st.firstText)}・終わり {sec(st.end)}
+              返事の始まり {sec(st.headers)}・最初のかたまり {sec(st.firstChunk)}・最初の文字 {sec(st.firstText)}・終わり {sec(st.end)}{st.finish && st.finish !== 'STOP' ? `（終わった理由：${st.finish}）` : ''}
             </p>
           ))}
         </div>
