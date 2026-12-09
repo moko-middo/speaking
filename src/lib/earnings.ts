@@ -8,6 +8,7 @@
  *
  * 記録はスピーチ集とカードのランクから作り直せるので、ensureEarnings() で足りない分を足す。
  * これまでに完成したスピーチや、育ったカードの分も、さかのぼって入る。
+ * 金額が今の PRICE とちがう記録は、日時はそのままで、金額だけ計算し直す。
  */
 import { RANKS } from './ranks'
 import { loadCards, loadSpeeches } from './records'
@@ -15,12 +16,14 @@ import { load, save } from './storage'
 
 export const EARNINGS = 'speaking.earnings'
 
+// 2026-12-09 に半分にした（英作文ドリルと合わせて、たまるのが早すぎたため）。
+// 金額を変えると、これまでの記録も ensureEarnings() で新しい金額に計算し直される
 export const PRICE = {
-  complete: 200, // 1題を完成させる
-  retry: 30, // 話し直し1回ごと
+  complete: 100, // 1題を完成させる
+  retry: 15, // 話し直し1回ごと
   retryMax: 3, // 話し直しは1題につき3回まで
-  review: 100, // 復習のお題を完成させる
-  rankUp: [0, 30, 50, 100], // 🍑 / 🌼 / 🪻 になったとき
+  review: 50, // 復習のお題を完成させる
+  rankUp: [0, 15, 25, 50], // 🍑 / 🌼 / 🪻 になったとき
 }
 
 export type Line = { label: string; amount: number }
@@ -33,15 +36,21 @@ const entry = (id: string, at: string, label: string, detail: Line[]): Earning =
   id, at, label, detail, amount: detail.reduce((s, l) => s + l.amount, 0),
 })
 
-/** 足りないかせぎの記録を足し、新しく足した分を返す */
+/** 足りないかせぎの記録を足し、金額が変わった記録を直す。足したり直したりした分を返す */
 export function ensureEarnings(): Earning[] {
   const list = loadEarnings()
-  const have = new Set(list.map((e) => e.id))
+  const byId = new Map(list.map((e) => [e.id, e]))
   const added: Earning[] = []
   const add = (e: Earning) => {
-    if (have.has(e.id)) return
-    have.add(e.id)
-    added.push(e)
+    const old = byId.get(e.id)
+    if (!old) {
+      byId.set(e.id, e)
+      added.push(e)
+    } else if (JSON.stringify(old.detail) !== JSON.stringify(e.detail)) {
+      const fixed = { ...e, at: old.at } // いつかせいだかは、そのまま
+      byId.set(e.id, fixed)
+      added.push(fixed)
+    }
   }
 
   // スピーチ：完成・話し直し・復習
@@ -67,7 +76,7 @@ export function ensureEarnings(): Earning[] {
     }
   }
 
-  if (added.length) save(EARNINGS, [...list, ...added].sort((a, b) => a.at.localeCompare(b.at)))
+  if (added.length) save(EARNINGS, [...byId.values()].sort((a, b) => a.at.localeCompare(b.at)))
   return added
 }
 

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { byDay, loadEarnings, yen } from '../lib/earnings'
+import { PRICE, byDay, loadEarnings, yen } from '../lib/earnings'
 
 const md = (date: string) => {
   const d = new Date(`${date}T12:00:00`)
@@ -33,6 +33,15 @@ export default function EarningsPage({ onBack }: { onBack: () => void }) {
           <span className="earning-amount">+{yen(d.amount)}</span>
         </div>
       ))}
+      <details className="prev">
+        <summary>お金のもらい方</summary>
+        <ul className="small">
+          <li>1題完成させる：{yen(PRICE.complete)}</li>
+          <li>話し直し1回ごと：+{yen(PRICE.retry)}（1題につき{PRICE.retryMax}回まで）</li>
+          <li>復習のお題を完成させる：+{yen(PRICE.review)}</li>
+          <li>表現カードが育つ：🍑 {yen(PRICE.rankUp[1])}・🌼 {yen(PRICE.rankUp[2])}・🪻 {yen(PRICE.rankUp[3])}</li>
+        </ul>
+      </details>
     </div>
   )
 }
