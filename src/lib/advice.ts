@@ -53,8 +53,9 @@ Good answers show respect for the other side, are clear about what the speaker w
 }
 
 // 何回目の送信か（0から数える）で、アドバイスの観点を1つに決める
-// 1回目：もう少し良くする → 2回目：くり返しの言い換え → 3回目：話を広げる → 4回目からまた1回目の観点
-export const tipKindFor = (attemptIndex: number): TipKind => TIP_KINDS[attemptIndex % TIP_KINDS.length]
+// 1回目：くり返しの言い換え → 2回目：もう少し良くする → 3回目：話を広げる → 4回目からまた1回目の観点
+const TIP_ORDER: TipKind[] = ['paraphrase', 'better', 'extend']
+export const tipKindFor = (attemptIndex: number): TipKind => TIP_ORDER[attemptIndex % TIP_ORDER.length]
 
 const TIP_GUIDE: Record<TipKind, string> = {
   better: `Each tip: one expression that would make THIS answer a little better (more natural, clearer, or more fitting
