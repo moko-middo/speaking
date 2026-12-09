@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { getAdvice, parseAdvice, type Advice, type Attempt, type CardRef, type Drafts } from '../lib/advice'
 import { RANKS } from '../lib/ranks'
 import {
-  REVIEW_LABEL, dueReviews, finishSpeech, growingCardsFor, loadSpeeches, newTopic, rankUp, suggestCards,
+  REVIEW_LABEL, dueReviews, finishSpeech, growingCardsFor, loadSpeeches, newTopic, rankUp,
   type Speech,
 } from '../lib/records'
 import { load, save } from '../lib/storage'
@@ -84,7 +84,6 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
   const reviews = useMemo(() => (phase === 'writing' ? dueReviews() : []), [phase, topic.id])
   const nextReview = reviews.find((r) => r.topic.id !== topic.id)
   const started = history.length > 0 || SLOTS.some((s) => drafts[s].trim())
-  const suggestions = useMemo(() => suggestCards(topic.id), [topic.id, history.length])
   const previous: Speech | undefined = useMemo(
     () => (review ? loadSpeeches().find((s) => s.id === review.previousId) : undefined),
     [review],
@@ -300,17 +299,6 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
               <summary>前回のアドバイスを見る</summary>
               <AdviceView advice={last.advice} drafts={last.drafts} kind={kind} />
             </details>
-          )}
-          {suggestions.length > 0 && (
-            <section className="try-cards">
-              <h3>🪻 使ってみよう</h3>
-              {suggestions.map((c) => (
-                <p key={c.id}>
-                  <span className="rank-icon-sm">{RANKS[c.rank].icon}</span>
-                  <b>{c.expression}</b> <small>{c.meaning_ja}</small>
-                </p>
-              ))}
-            </section>
           )}
           {SLOTS.map((slot) => (
             <section key={slot} className="slot">

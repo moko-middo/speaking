@@ -70,14 +70,6 @@ export function rankUp(topicId: string, cardIds: string[]): RankUp[] {
   return ups
 }
 
-// 「使ってみよう」に出すカード。ランクの低いものを優先し、お題ごとに顔ぶれを変える
-export function suggestCards(topicId: string, n = 2): Card[] {
-  const hash = (s: string) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7)
-  return growingCardsFor(topicId)
-    .sort((a, b) => a.rank - b.rank || hash(a.id + topicId) - hash(b.id + topicId))
-    .slice(0, n)
-}
-
 // ---- 再登場（1週間後と1か月後） ----
 const DAY = 24 * 60 * 60 * 1000
 export const REVIEW_LABEL = ['1週間後の復習', '1か月後の復習']
