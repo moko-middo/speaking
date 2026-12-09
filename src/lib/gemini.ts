@@ -26,7 +26,30 @@ type Options = {
   onText?: (soFar: string) => void // 指定すると、文字が届くたびに呼ばれる（少しずつ表示）
 }
 
+// ---- 時間がかかった場所を調べるための記録（設定タブで見られる。キーや文章は入れない） ----
+export type GeminiStep = {
+  model: string
+  thinking: string // 考える時間の設定
+  result: string // ok / 400 / timeout など
+  headers?: number // 返事が始まるまで（ミリ秒）
+  firstChunk?: number // 最初のかたまりが届くまで（考え中のメモも含む）
+  firstText?: number // 画面に出す文字が最初に届くまで
+  end: number
+}
+export type GeminiLog = { at: string; steps: GeminiStep[] }
+const LOG_KEY = 'speaking.geminiLog'
+export const loadGeminiLog = () => load<GeminiLog[]>(LOG_KEY, [])
+
 export async function callGemini(prompt: string, opts: Options = {}): Promise<string> {
+  const log: GeminiLog = { at: new Date().toISOString(), steps: [] }
+  try {
+    return await callGeminiInner(prompt, opts, log.steps)
+  } finally {
+    save(LOG_KEY, [log, ...loadGeminiLog()].slice(0, 5))
+  }
+}
+
+async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[]): Promise<string> {
   const key = getGeminiKey()
   if (!key) throw new GeminiError('Geminiのキーが入っていません。「設定」タブで入力してください。')
 
@@ -47,6 +70,12 @@ export async function callGemini(prompt: string, opts: Options = {}): Promise<st
       const ctrl = new AbortController()
       let timer = setTimeout(() => ctrl.abort(), 60_000)
       let received = ''
+      const t0 = performance.now()
+      const ms = () => Math.round(performance.now() - t0)
+      const step: GeminiStep = {
+        model, thinking: JSON.stringify(THINKING[thinkingIndex(model)] ?? 'なし'), result: '', end: 0,
+      }
+      steps.push(step)
       try {
         const base = `https://generativelanguage.googleapis.com/v1beta/models/${model}:`
         const params = new URLSearchParams()
@@ -62,6 +91,8 @@ export async function callGemini(prompt: string, opts: Options = {}): Promise<st
           body: JSON.stringify(bodyFor(model)),
           signal: ctrl.signal,
         })
+        step.headers = ms()
+        step.result = String(res.status)
         if (res.ok) {
           if (!stream) {
             const data = await res.json()
@@ -76,6 +107,7 @@ export async function callGemini(prompt: string, opts: Options = {}): Promise<st
             for (;;) {
               const { done, value } = await reader.read()
               if (done) break
+              step.firstChunk ??= ms()
               clearTimeout(timer)
               timer = setTimeout(() => ctrl.abort(), 60_000)
               buf += decoder.decode(value, { stream: true })
@@ -86,6 +118,7 @@ export async function callGemini(prompt: string, opts: Options = {}): Promise<st
                 if (!line) continue
                 try {
                   received += textOf(JSON.parse(line.slice(5)))
+                  if (received) step.firstText ??= ms()
                   opts.onText!(received)
                 } catch {
                   /* 途中の切れ端は無視 */
@@ -122,7 +155,9 @@ export async function callGemini(prompt: string, opts: Options = {}): Promise<st
         // 途中まで表示したあとで切れたときは、やり直さずに知らせる
         if (received) throw new GeminiError('通信が途中で切れました。もう一度送ってください。')
         last = `${model}: ${e instanceof Error ? e.message : String(e)}`
+        step.result = ctrl.signal.aborted ? '60秒で打ち切り' : `通信エラー`
       } finally {
+        step.end = ms()
         clearTimeout(timer)
       }
       if (attempt === 0) await sleep(3000)

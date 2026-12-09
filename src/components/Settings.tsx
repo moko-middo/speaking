@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { callGemini, getGeminiKey, setGeminiKey } from '../lib/gemini'
+import { callGemini, getGeminiKey, loadGeminiLog, setGeminiKey } from '../lib/gemini'
 import SyncSettings from './SyncSettings'
 
 export default function Settings() {
@@ -84,6 +84,32 @@ export default function Settings() {
         </details>
       </section>
       <SyncSettings />
+      <GeminiLogView />
     </div>
+  )
+}
+
+const sec = (ms?: number) => (ms === undefined ? '―' : `${(ms / 1000).toFixed(1)}秒`)
+
+// Gemini の返事に時間がかかった場所（直近5回）
+function GeminiLogView() {
+  const logs = loadGeminiLog()
+  if (logs.length === 0) return null
+  return (
+    <details className="advice-box gemini-log">
+      <summary>Gemini の通信の記録（直近{logs.length}回）</summary>
+      <p className="small">返事が遅いときに、どこで時間がかかったかを調べるための記録です。</p>
+      {logs.map((l) => (
+        <div key={l.at} className="log-call">
+          <b>{new Date(l.at).toLocaleString('ja-JP')}</b>
+          {l.steps.map((st, i) => (
+            <p key={i} className="small">
+              {i + 1}. {st.model}（考える設定 {st.thinking}）→ {st.result}<br />
+              返事の始まり {sec(st.headers)}・最初のかたまり {sec(st.firstChunk)}・最初の文字 {sec(st.firstText)}・終わり {sec(st.end)}
+            </p>
+          ))}
+        </div>
+      ))}
+    </details>
   )
 }
