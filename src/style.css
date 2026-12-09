@@ -1,19 +1,21 @@
 :root {
-  --bg: #fbf8f1;
-  --fg: #2b2b2b;
-  --accent: #2f6f5e;
-  --line: #e4ddcc;
+  /* 3つのアプリで共通の色。アプリごとにちがうのは --accent だけ（スピーキングはすみれ色） */
+  --bg: #f6f5f1;
+  --fg: #22201c;
+  --accent: #6b5aa6;
+  --accent-soft: #ece8f6;
+  --line: #e4e1d8;
 }
 * { box-sizing: border-box; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font-family: -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans JP', 'Hiragino Sans', sans-serif;
   line-height: 1.7;
 }
 .app { min-height: 100vh; display: flex; flex-direction: column; }
-.main { flex: 1; padding: 16px 16px 90px; max-width: 640px; width: 100%; margin: 0 auto; }
+.main { flex: 1; padding: 24px 16px 40px; max-width: 720px; width: 100%; margin: 0 auto; }
 .tabbar {
   position: fixed; bottom: 0; left: 0; right: 0;
   display: flex; background: #fff; border-top: 1px solid var(--line);
@@ -32,7 +34,7 @@ body {
 .ranks small { color: #888; margin-left: 6px; font-size: 13px; }
 .topic-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; }
 .badges { display: flex; gap: 6px; margin-bottom: 6px; }
-.badge { font-size: 12px; background: #e8f1ee; color: var(--accent); border-radius: 999px; padding: 1px 10px; }
+.badge { font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 1px 10px; }
 .situation { font-size: 18px; font-weight: bold; margin: 6px 0; }
 .tone { margin: 4px 0 10px; color: #555; }
 .words { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -47,16 +49,20 @@ textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padd
 .primary { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: bold; color: #fff; background: var(--accent); }
 .primary:disabled { opacity: .4; }
 .note { color: #888; font-size: 12px; text-align: center; }
-.app-header { margin-bottom: 14px; }
-.app-header h1 { font-size: 20px; margin: 0; color: var(--accent); }
-.app-header p { margin: 0; font-size: 13px; color: #777; }
+.header { margin-bottom: 14px; }
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.header h1 { font-size: 1.6rem; letter-spacing: -0.02em; margin: 0; }
+.header h1 span { color: var(--accent); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; overflow-x: auto; }
+.tabs button { padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: none; font: inherit; color: #6f6a60; white-space: nowrap; }
+.tabs button.active { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
 .advice-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
 .advice-box h3 { margin: 0 0 6px; font-size: 16px; }
 .advice-box.improved { background: #fff8e1; }
 .en { margin: 2px 0; }
 .ja { margin: 2px 0 8px; color: #666; font-size: 14px; }
 .legend { font-size: 12px; color: #888; margin: 0 0 6px; }
-mark { background: #d7efe6; color: inherit; border-radius: 3px; padding: 0 2px; }
+mark { background: #fff0b8; color: inherit; border-radius: 3px; padding: 0 2px; }
 .revised { border-top: 1px dashed var(--line); padding-top: 6px; margin-top: 6px; }
 .revised h4 { margin: 0; font-size: 13px; color: var(--accent); }
 .mine { margin: 2px 0; color: #999; font-size: 13px; }
@@ -82,7 +88,7 @@ details summary { cursor: pointer; }
 .dots::after { content: ''; display: inline-block; width: 1.5em; text-align: left; animation: dots 1.2s steps(4) infinite; }
 @keyframes dots { 0% { content: ''; } 25% { content: '・'; } 50% { content: '・・'; } 75% { content: '・・・'; } }
 .secondary.wide { width: 100%; }
-.review-banner { background: #eef6f2; border: 1px solid #bcdccd; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
+.review-banner { background: var(--accent-soft); border: 1px solid #d3cbea; border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; }
 .review-banner p { margin: 0 0 6px; }
 .badge.review { background: #fde7c8; color: #8a5300; }
 .try-cards { background: #f4effa; border-radius: 12px; padding: 8px 14px; margin-bottom: 14px; }
@@ -113,7 +119,7 @@ details summary { cursor: pointer; }
 .key-ok { font-weight: bold; color: var(--accent); margin: 6px 0; }
 .sync-warning { width: 100%; border: 1px solid #f0c0bb; background: #fdeceb; color: #b3261e; border-radius: 10px; padding: 8px; margin-bottom: 12px; font-size: 14px; }
 .advice-box .tip:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
-.total-chip { margin-top: 6px; border: 0; background: #fff4d6; color: #7a5200; border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: bold; }
+.balance-chip { border: 0; background: #fff1dc; color: #8a5a12; border-radius: 999px; padding: 4px 12px; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; }
 .earned { background: #fff4d6; border-radius: 12px; padding: 8px 12px; margin: 10px 0; }
 .earned-amount { font-size: 22px; font-weight: bold; color: #7a5200; margin: 0; }
 .plus { color: #7a5200; font-weight: bold; }
@@ -128,7 +134,7 @@ details summary { cursor: pointer; }
 .kind-argue { --k: #3d63a8; --k-bg: #e8eef9; }
 .kind-narrate { --k: #b8641f; --k-bg: #fbeedf; }
 .kind-explain { --k: #2f6f5e; --k-bg: #e3f1ec; }
-.kind-negotiate { --k: #7b4fa0; --k-bg: #f1e9f8; }
+.kind-negotiate { --k: #b0475a; --k-bg: #f8e6e9; }
 .drills { margin-bottom: 12px; }
 .drill-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .drill {

@@ -11,11 +11,12 @@ import Cards from './components/Cards'
 
 type Tab = 'practice' | 'speeches' | 'cards' | 'settings'
 
-const TABS: { id: Tab; icon: string; label: string }[] = [
-  { id: 'practice', icon: '🎤', label: '練習' },
-  { id: 'speeches', icon: '📖', label: 'スピーチ集' },
-  { id: 'cards', icon: '🪻', label: '表現カード' },
-  { id: 'settings', icon: '⚙️', label: '設定' },
+// タブの並びは3つのアプリで共通：やる → ためたもの → 履歴 → 設定
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'practice', label: '練習' },
+  { id: 'speeches', label: 'スピーチ集' },
+  { id: 'cards', label: '表現カード' },
+  { id: 'settings', label: '設定' },
 ]
 
 export default function App() {
@@ -64,17 +65,31 @@ export default function App() {
   return (
     <div className="app">
       <main className="main">
-        <header className="app-header">
-          <h1>🪻 スピーキング練習</h1>
-          <p>1つの話題について、長く話し続ける練習</p>
-          <button className="total-chip" onClick={() => setShowEarnings(true)}>
-            💰 これまでにかせいだ {yen(total)} ›
-          </button>
+        <header className="header">
+          <div className="header-row">
+            <h1>
+              スピーキング<span>練習</span>
+            </h1>
+            <button className="balance-chip" onClick={() => setShowEarnings(true)} aria-label="かせいだお金">
+              💰 {yen(total)}
+            </button>
+          </div>
         </header>
+        <nav className="tabs">
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              className={t.id === tab && !showEarnings && !showGuide ? 'active' : ''}
+              onClick={() => (setTab(t.id), setShowEarnings(false), setShowGuide(false))}
+            >
+              {t.label}
+            </button>
+          ))}
+        </nav>
         {showEarnings && <EarningsPage onBack={() => setShowEarnings(false)} />}
         {sync?.error && tab !== 'settings' && (
           <button className="sync-warning" onClick={() => setTab('settings')}>
-            ⚠️ 同期できていません（設定を見る）
+            ⚠️ 同期できていません（設定タブで確認）
           </button>
         )}
         {showGuide && !showEarnings && <GuidePage onBack={() => setShowGuide(false)} />}
@@ -83,18 +98,6 @@ export default function App() {
         {!showEarnings && !showGuide && tab === 'cards' && <Cards key={dataVersion} />}
         {!showEarnings && !showGuide && tab === 'settings' && <Settings />}
       </main>
-      <nav className="tabbar">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            className={t.id === tab ? 'active' : ''}
-            onClick={() => (setTab(t.id), setShowEarnings(false), setShowGuide(false))}
-          >
-            <span className="tab-icon">{t.icon}</span>
-            <span>{t.label}</span>
-          </button>
-        ))}
-      </nav>
     </div>
   )
 }
