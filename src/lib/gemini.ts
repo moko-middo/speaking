@@ -71,7 +71,9 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
     if (thinking) config.thinkingConfig = thinking
     return { contents: [{ parts: [{ text: prompt }] }], generationConfig: config }
   }
-  const stream = !!opts.onText
+  // 少しずつ受け取る（ストリーム）。途中で切れたときは、そのモデルに「まとめて受け取る」でもう一度頼む
+  let stream = !!opts.onText
+  const isComplete = (t: string) => !opts.complete || opts.complete(t)
 
   let last = ''
   // 送り方：ヘッダーで送る → だめならURLに付けて送る（新しい「AQ.」のキーのため）
@@ -81,6 +83,7 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
   const order = MODELS.includes(preferred) ? [preferred, ...MODELS.filter((m) => m !== preferred)] : MODELS
   let partial = '' // 途中で止まった返事（ほかのモデルでもだめだったときに使う）
   for (const model of order) {
+    stream = !!opts.onText
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctrl = new AbortController()
       // 返事が始まるまでは25秒で見切って次のモデルへ。始まってからは、60秒とぎれたら打ち切る
@@ -89,7 +92,7 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
       const t0 = performance.now()
       const ms = () => Math.round(performance.now() - t0)
       const step: GeminiStep = {
-        model, thinking: JSON.stringify(THINKING[thinkingIndex(model)] ?? 'なし'), result: '', end: 0,
+        model: stream ? model : `${model}（まとめて受け取る）`, thinking: JSON.stringify(THINKING[thinkingIndex(model)] ?? 'なし'), result: '', end: 0,
       }
       steps.push(step)
       try {
@@ -115,7 +118,17 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
           if (!stream) {
             const data = await res.json()
             const text = textOf(data)
-            if (text) return (save(PREFERRED_KEY, model), text)
+            step.finish = data?.candidates?.[0]?.finishReason
+            if (text && isComplete(text)) {
+              opts.onText?.(text)
+              return (save(PREFERRED_KEY, model), text)
+            }
+            if (text) {
+              step.result = `途中で止まった（${step.finish ?? '理由不明'}）`
+              partial = text.length > partial.length ? text : partial
+              last = `${model}: 返事が途中で止まりました`
+              break
+            }
             last = `${model}: 返事が空でした`
           } else {
             // 少しずつ届く返事を読む
@@ -148,13 +161,15 @@ async function callGeminiInner(prompt: string, opts: Options, steps: GeminiStep[
               events.forEach(handle)
             }
             if (buf.trim()) handle(buf) // 最後のかたまり（区切りの空行がないとき）
-            if (received && (!opts.complete || opts.complete(received))) return (save(PREFERRED_KEY, model), received)
+            if (received && isComplete(received)) return (save(PREFERRED_KEY, model), received)
             if (received) {
-              // 途中で止まった返事。次のモデルでやり直す（だめなら途中までを返す）
+              // 途中で止まった返事。同じモデルに、まとめて受け取る形ですぐ頼み直す
               step.result = `途中で止まった（${step.finish ?? '理由不明'}）`
               partial = received.length > partial.length ? received : partial
               last = `${model}: 返事が途中で止まりました`
-              break
+              stream = false
+              attempt--
+              continue
             }
             last = `${model}: 返事が空でした`
           }

@@ -90,7 +90,7 @@ export default function AdviceView({ advice, drafts, kind, streaming, rankUps }:
       {streaming && !nothingYet && <p className="thinking small-thinking"><span className="dots" /></p>}
       {advice.incomplete && !streaming && (
         <p className="error">
-          ⚠️ Geminiの返事が途中で止まってしまいました。「もう一度話す」で同じ内容を送り直すと、最後まで届くことがあります。
+          ⚠️ Geminiの返事が途中で止まってしまいました。下の「同じ内容で送り直す」を押すと、話した内容はそのままで、もう一度アドバイスをもらえます。
         </p>
       )}
     </div>

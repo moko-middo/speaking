@@ -134,18 +134,24 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
     })
   }
 
-  const send = async () => {
-    const sent = drafts
+  const send = async (sent: Drafts = drafts, hist: Attempt[] = history) => {
     const cards = growingCardsFor(topic.id).map((c) => ({ id: c.id, expression: c.expression }))
     setPending({ drafts: sent, cards, raw: '', shown: 0 })
     try {
-      const final = await getAdvice(topic, sent, history, cards, (soFar) =>
+      const final = await getAdvice(topic, sent, hist, cards, (soFar) =>
         setPending((p) => p && { ...p, raw: soFar }),
       )
       setPending((p) => p && { ...p, final })
     } catch (e) {
       setPending((p) => p && { ...p, error: e instanceof Error ? e.message : String(e) })
     }
+  }
+
+  // 返事が途中で止まったとき：同じ内容をもう一度送る（止まった回の記録は消す）
+  const resend = () => {
+    const hist = history.slice(0, -1)
+    setState((s) => ({ ...s, history: hist }))
+    void send(last.drafts, hist)
   }
 
   const again = () => setState((s) => ({ ...s, drafts: EMPTY, phase: 'writing' }))
@@ -280,6 +286,9 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
       {!pending && phase === 'advice' && last && (
         <>
           <AdviceView advice={last.advice} drafts={last.drafts} kind={kind} rankUps={last.rankUps} />
+          {last.advice.incomplete && (
+            <button className="primary wide" onClick={resend}>🔄 同じ内容で送り直す</button>
+          )}
           <div className="actions">
             <button className="secondary" onClick={again}>🎤 もう一度話す</button>
             <button className="primary" onClick={finish}>✅ これで完成</button>
@@ -325,7 +334,7 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
               />
             </section>
           ))}
-          <button className="primary" disabled={!hasText} onClick={send}>
+          <button className="primary" disabled={!hasText} onClick={() => void send()}>
             送信してアドバイスをもらう
           </button>
         </>
