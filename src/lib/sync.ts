@@ -7,7 +7,7 @@
  *   - スピーチ集：両方で増えたものは両方残し、どちらかで消したものは消す
  *   - 表現カード：上と同じ。両方にあるカードは、ランクの高いほう・使えたお題は両方を合わせる
  *   - かせいだ記録：スピーチ集と同じ（IDが記録から決まるので、同じものが2つになることはない）
- *   - 自分で決めたお題：スピーチ集と同じ
+ *   - 自分で決めたお題・口ぐせ分析・禁止ワード：スピーチ集と同じ
  * - お題の履歴（いつ完成したか）はスピーチ集から分かるので、別には持たない
  * - 練習の途中の内容と Gemini のキーは端末ごと（同期しない）
  */
@@ -19,7 +19,9 @@ const SPEECHES = 'speaking.speeches'
 const CARDS = 'speaking.cards'
 const EARNINGS = 'speaking.earnings' // かせいだ記録（お財布アプリが読む）
 const MY_TOPICS = 'speaking.myTopics' // 自分で決めたお題
-const KEYS = [SPEECHES, CARDS, EARNINGS, MY_TOPICS]
+const ANALYSES = 'speaking.analyses' // 口ぐせ分析
+const BANNED = 'speaking.banned' // 禁止ワード
+const KEYS = [SPEECHES, CARDS, EARNINGS, MY_TOPICS, ANALYSES, BANNED]
 
 type Item = Record<string, unknown>
 type Data = Record<string, unknown>
@@ -83,6 +85,8 @@ export function merge(local: Data, remote: Data, base: Data): Data {
     [CARDS]: mergeList(local[CARDS], remote[CARDS], base[CARDS], combineCard),
     [EARNINGS]: mergeList(local[EARNINGS], remote[EARNINGS], base[EARNINGS]),
     [MY_TOPICS]: mergeList(local[MY_TOPICS], remote[MY_TOPICS], base[MY_TOPICS]),
+    [ANALYSES]: mergeList(local[ANALYSES], remote[ANALYSES], base[ANALYSES]),
+    [BANNED]: mergeList(local[BANNED], remote[BANNED], base[BANNED]),
   }
 }
 

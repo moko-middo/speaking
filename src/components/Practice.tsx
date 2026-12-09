@@ -15,6 +15,7 @@ import { ensureEarnings, yen, type Earning } from '../lib/earnings'
 import SpeechText from './SpeechText'
 import ColumnCard from './ColumnCard'
 import { columnFor } from '../lib/columns'
+import { bannedIn, dueForAnalysis, loadBanned } from '../lib/habits'
 
 const EMPTY: Drafts = { opinion: '', reason: '', example: '', summary: '' }
 const KEY = 'speaking.practice'
@@ -43,7 +44,7 @@ function initial(): State {
   }
 }
 
-export default function Practice({ onGuide }: { onGuide: () => void }) {
+export default function Practice({ onGuide, onExpressions }: { onGuide: () => void; onExpressions: () => void }) {
   const [state, setState] = useState(initial)
   const [pending, setPending] = useState<Pending | null>(null)
   const [earned, setEarned] = useState<Earning | null>(null) // 完成でかせいだ分（完成の画面に出す）
@@ -51,6 +52,7 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
   const kind = topic.kind
   const [writingOwn, setWritingOwn] = useState(false) // 自分でお題を決めているところ
   const [own, setOwn] = useState('')
+  const banned = useMemo(loadBanned, [topic.id, phase])
   const last = history[history.length - 1]
 
   useEffect(() => {
@@ -197,6 +199,12 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
             </div>
           </section>
         )}
+        {dueForAnalysis() && (
+          <section className="review-banner">
+            <p>🔍 口ぐせ分析をするタイミングです。いつもの言い方がどれだけ減ったか、たしかめてみましょう。</p>
+            <button className="secondary wide" onClick={onExpressions}>表現タブで分析する</button>
+          </section>
+        )}
         <button className="primary" onClick={() => (setEarned(null), setState(fresh(kind, topic.id)))}>
           次のお題へ
         </button>
@@ -316,6 +324,14 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
               <AdviceView advice={last.advice} drafts={last.drafts} kind={kind} />
             </details>
           )}
+          {banned.length > 0 && (
+            <p className="banned-line">
+              {banned.map((b) => (
+                <span key={b.id} className="banned-chip small-chip">🚫 {b.word}</span>
+              ))}
+              <small>は使わずに話そう</small>
+            </p>
+          )}
           {SLOTS.map((slot) => (
             <section key={slot} className="slot">
               <h3>{slotLabel(kind, slot)}</h3>
@@ -332,6 +348,9 @@ export default function Practice({ onGuide }: { onGuide: () => void }) {
                 onChange={(e) => setDraft(slot, e.target.value)}
                 placeholder="キーボードのマイクで話してください。日本語が混ざってもOKです"
               />
+              {bannedIn(drafts[slot], banned).map((w) => (
+                <p key={w} className="banned-warn">🚫 「{w}」が入っています。別の言い方にしてみよう</p>
+              ))}
             </section>
           ))}
           <button className="primary" disabled={!hasText} onClick={() => void send()}>

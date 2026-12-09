@@ -7,7 +7,7 @@ import { useSyncConfig } from './components/SyncSettings'
 import Practice from './components/Practice'
 import Settings from './components/Settings'
 import Speeches from './components/Speeches'
-import Cards from './components/Cards'
+import Expressions from './components/Expressions'
 
 type Tab = 'practice' | 'speeches' | 'cards' | 'settings'
 
@@ -15,7 +15,7 @@ type Tab = 'practice' | 'speeches' | 'cards' | 'settings'
 const TABS: { id: Tab; label: string }[] = [
   { id: 'practice', label: '練習' },
   { id: 'speeches', label: 'スピーチ集' },
-  { id: 'cards', label: '表現カード' },
+  { id: 'cards', label: '表現' },
   { id: 'settings', label: '設定' },
 ]
 
@@ -93,9 +93,9 @@ export default function App() {
           </button>
         )}
         {showGuide && !showEarnings && <GuidePage onBack={() => setShowGuide(false)} />}
-        {!showEarnings && !showGuide && tab === 'practice' && <Practice onGuide={() => setShowGuide(true)} />}
+        {!showEarnings && !showGuide && tab === 'practice' && <Practice onGuide={() => setShowGuide(true)} onExpressions={() => setTab('cards')} />}
         {!showEarnings && !showGuide && tab === 'speeches' && <Speeches key={dataVersion} />}
-        {!showEarnings && !showGuide && tab === 'cards' && <Cards key={dataVersion} />}
+        {!showEarnings && !showGuide && tab === 'cards' && <Expressions key={dataVersion} />}
         {!showEarnings && !showGuide && tab === 'settings' && <Settings />}
       </main>
     </div>

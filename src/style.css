@@ -164,3 +164,22 @@ details summary { cursor: pointer; }
 .column-card h3 { margin: 0 0 6px; font-size: 15px; color: var(--accent); }
 .column-card p { margin: 0 0 8px; font-size: 15px; line-height: 1.8; }
 .column-angle { background: var(--accent-soft); border-radius: 8px; padding: 6px 10px; font-size: 14px !important; }
+/* ---- 口ぐせ分析・禁止ワード ---- */
+.banned-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.banned-chip { border: 1px solid #e3b7b1; background: #fdeceb; color: #a23a2c; border-radius: 999px; padding: 3px 12px; font: inherit; font-weight: bold; }
+.banned-chip span { margin-left: 6px; color: #c08a83; }
+.small-chip { font-size: 13px; padding: 1px 10px; margin-right: 6px; display: inline-block; }
+.banned-line { margin: 0 0 12px; }
+.banned-line small { color: #777; }
+.banned-warn { color: #a23a2c; font-size: 14px; margin: 4px 0 0; }
+.habit-run h3, .banned-box h3 { margin: 0 0 6px; }
+.habit-run { margin: 16px 0; }
+.habit-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 12px; }
+.habit-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.habit-word { font-size: 18px; }
+.habit-head small { color: #777; }
+.banned-toggle { margin-left: auto; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 13px; color: #555; }
+.banned-toggle.on { background: #fdeceb; border-color: #e3b7b1; color: #a23a2c; font-weight: bold; }
+.ladder { background: #f6f5f1; border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+.ladder p { margin: 4px 0; }
+.ladder-label { display: inline-block; min-width: 3.5em; font-size: 12px; color: var(--accent); font-weight: bold; }
