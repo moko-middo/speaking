@@ -184,10 +184,3 @@ details summary { cursor: pointer; }
 .ladder { background: #f6f5f1; border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
 .ladder p { margin: 4px 0; }
 .ladder-label { display: inline-block; min-width: 3.5em; font-size: 12px; color: var(--accent); font-weight: bold; }
-
-.mic { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.mic-btn { border: 1px solid var(--accent); background: #fff; color: var(--accent); border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px; font-weight: 600; }
-.mic-btn.on { background: #c0392b; border-color: #c0392b; color: #fff; animation: mic-pulse 1.2s ease-in-out infinite; }
-.mic-interim { color: #888; font-size: 14px; font-style: italic; flex: 1; min-width: 0; }
-.mic-error { color: #c0392b; font-size: 13px; margin: 0; width: 100%; }
-@keyframes mic-pulse { 50% { opacity: 0.75; } }
