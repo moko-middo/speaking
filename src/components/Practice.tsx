@@ -348,8 +348,11 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
                 onChange={(e) => setDraft(slot, e.target.value)}
                 placeholder="キーボードのマイクで話してください。日本語が混ざってもOKです"
               />
-              {bannedIn(drafts[slot], banned).map((w) => (
-                <p key={w} className="banned-warn">🚫 「{w}」が入っています。別の言い方にしてみよう</p>
+              {bannedIn(drafts[slot], banned).map((b) => (
+                <p key={b.id} className="banned-warn">
+                  🚫 「{b.word}」が入っています
+                  {b.alternatives?.length ? <> → <b>{b.alternatives.join(' / ')}</b></> : '。別の言い方にしてみよう'}
+                </p>
               ))}
             </section>
           ))}
