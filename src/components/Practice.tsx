@@ -14,6 +14,7 @@ import AdviceView from './AdviceView'
 import { ensureEarnings, yen, type Earning } from '../lib/earnings'
 import SpeechText from './SpeechText'
 import ColumnCard from './ColumnCard'
+import MicButton from './MicButton'
 import { columnFor } from '../lib/columns'
 import { bannedIn, dueForAnalysis, loadBanned } from '../lib/habits'
 
@@ -95,6 +96,13 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
 
   const setDraft = (slot: Slot, text: string) =>
     setState((s) => ({ ...s, drafts: { ...s.drafts, [slot]: text } }))
+
+  // 🎤 で聞き取った英語を、その枠の続きに足す
+  const appendDraft = (slot: Slot, text: string) =>
+    setState((s) => {
+      const cur = s.drafts[slot].trimEnd()
+      return { ...s, drafts: { ...s.drafts, [slot]: cur ? `${cur} ${text}` : text } }
+    })
 
   const addHint = (slot: Slot, hint: string) => {
     const cur = drafts[slot]
@@ -346,8 +354,9 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
                 rows={3}
                 value={drafts[slot]}
                 onChange={(e) => setDraft(slot, e.target.value)}
-                placeholder="キーボードのマイクで話してください。日本語が混ざってもOKです"
+                placeholder="🎤で英語を話してください。日本語が混ざるところは手で打ってOKです"
               />
+              <MicButton onText={(t) => appendDraft(slot, t)} />
               {bannedIn(drafts[slot], banned).map((b) => (
                 <p key={b.id} className="banned-warn">
                   🚫 「{b.word}」が入っています
