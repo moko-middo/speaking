@@ -177,7 +177,7 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
             <p className="small">{earned.detail.map((l) => `${l.label} +${yen(l.amount)}`).join('・')}</p>
           </div>
         )}
-        <p>スピーチは「スピーチ集」に、もらった表現は「表現カード」に入れました。</p>
+        <p>もらった表現は「分析」タブの表現カードに入れました。</p>
         {ups.length > 0 && (
           <p>
             このお題で育った表現：
@@ -202,7 +202,7 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
         {dueForAnalysis() && (
           <section className="review-banner">
             <p>🔍 口ぐせ分析をするタイミングです。いつもの言い方がどれだけ減ったか、たしかめてみましょう。</p>
-            <button className="secondary wide" onClick={onExpressions}>表現タブで分析する</button>
+            <button className="secondary wide" onClick={onExpressions}>分析タブで見る</button>
           </section>
         )}
         <button className="primary" onClick={() => (setEarned(null), setState(fresh(kind, topic.id)))}>

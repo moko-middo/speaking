@@ -6,24 +6,22 @@ import GuidePage from './components/GuidePage'
 import { useSyncConfig } from './components/SyncSettings'
 import Practice from './components/Practice'
 import Settings from './components/Settings'
-import Speeches from './components/Speeches'
 import Expressions from './components/Expressions'
 import History from './components/History'
 
-type Tab = 'practice' | 'speeches' | 'cards' | 'history' | 'settings'
+type Tab = 'practice' | 'cards' | 'history' | 'settings'
 
 // タブの並びは3つのアプリで共通：やる → ためたもの → 履歴 → 設定
 const TABS: { id: Tab; label: string }[] = [
   { id: 'practice', label: '練習' },
-  { id: 'speeches', label: 'スピーチ集' },
-  { id: 'cards', label: '表現' },
+  { id: 'cards', label: '分析' },
   { id: 'history', label: '履歴' },
   { id: 'settings', label: '設定' },
 ]
 
 export default function App() {
   const [tab, setTab] = useState<Tab>('practice')
-  // 同期で記録が書きかわったら、スピーチ集とカードを読み直す
+  // 同期で記録が書きかわったら、分析（表現カード）と履歴を読み直す
   const [dataVersion, setDataVersion] = useState(0)
   const sync = useSyncConfig()
   const [showEarnings, setShowEarnings] = useState(false)
@@ -96,7 +94,6 @@ export default function App() {
         )}
         {showGuide && !showEarnings && <GuidePage onBack={() => setShowGuide(false)} />}
         {!showEarnings && !showGuide && tab === 'practice' && <Practice onGuide={() => setShowGuide(true)} onExpressions={() => setTab('cards')} />}
-        {!showEarnings && !showGuide && tab === 'speeches' && <Speeches key={dataVersion} />}
         {!showEarnings && !showGuide && tab === 'cards' && <Expressions key={dataVersion} />}
         {!showEarnings && !showGuide && tab === 'history' && <History key={dataVersion} />}
         {!showEarnings && !showGuide && tab === 'settings' && <Settings />}

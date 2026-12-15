@@ -39,7 +39,7 @@ export default function SyncSettings() {
       <section className="advice-box">
         <h3>記録の同期</h3>
         <p className="small">
-          スピーチ集と表現カードを、GitHub の非公開リポジトリ（{SYNC_REPO.owner}/{SYNC_REPO.repo}
+          スピーチと表現カードを、GitHub の非公開リポジトリ（{SYNC_REPO.owner}/{SYNC_REPO.repo}
           ）に自動で保存します。ほかの端末でも同じ記録が使えて、ブラウザのデータを消しても記録が残ります。
         </p>
         <input

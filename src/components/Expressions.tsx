@@ -8,7 +8,7 @@ import Cards from './Cards'
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('ja-JP')
 
-// 表現タブ：禁止ワード・口ぐせ分析・これまでの表現カード
+// 分析タブ：禁止ワード・口ぐせ分析・これまでの表現カード
 export default function Expressions() {
   const [analyses, setAnalyses] = useState(loadAnalyses)
   const [banned, setBannedState] = useState(loadBanned)
