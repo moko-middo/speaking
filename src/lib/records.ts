@@ -46,8 +46,12 @@ export function finishSpeech(topicId: string, attempts: number, text: Drafts, or
   }
   save(CARDS, cards)
   scheduleSync()
+  window.dispatchEvent(new Event(SPEECH_FINISHED))
   return id
 }
+
+/** スピーチが完成したときのイベント（上の今日の目標を読み直す） */
+export const SPEECH_FINISHED = 'speaking-speech-finished'
 
 // このお題で判定してよいカード：育て中で、別のお題でもらったもの、このお題でまだ上がっていないもの
 export function growingCardsFor(topicId: string): Card[] {

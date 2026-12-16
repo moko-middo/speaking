@@ -8,6 +8,16 @@ import Practice from './components/Practice'
 import Settings from './components/Settings'
 import Expressions from './components/Expressions'
 import History from './components/History'
+import { Confetti } from './components/Confetti'
+import { GoalBar } from './components/GoalBar'
+import { useGoalCelebration } from './hooks/useGoalCelebration'
+import { dayOf, goalOf } from './lib/celebrate'
+import { loadSpeeches, SPEECH_FINISHED } from './lib/records'
+import { load, save } from './lib/storage'
+
+/** 1日の目標（何題完成させるか） */
+const GOAL = 1
+const goalNow = () => goalOf(loadSpeeches().map((s) => s.createdAt), GOAL)
 
 type Tab = 'practice' | 'cards' | 'history' | 'settings'
 
@@ -31,18 +41,28 @@ export default function App() {
     if (ensureEarnings().length) scheduleSync()
     return totalEarned()
   })
+  const [goal, setGoal] = useState(goalNow)
+  const [sound, setSoundState] = useState(() => load<boolean>('speaking.sound', true))
+  const setSound = (v: boolean) => (save('speaking.sound', v), setSoundState(v))
+  const celebrate = useGoalCelebration(goal.today, GOAL, sound)
+  const todayEarned = () =>
+    load<{ at: string; amount: number }[]>('speaking.earnings', [])
+      .filter((e) => dayOf(new Date(e.at)) === dayOf(new Date()))
+      .reduce((s, e) => s + e.amount, 0)
   // 完成やカードが育ったあと・同期のあとに、合計を読み直す
   useEffect(() => {
-    const refresh = () => setTotal(totalEarned())
+    const refresh = () => (setTotal(totalEarned()), setGoal(goalNow()))
     const onSynced = () => {
       if (ensureEarnings().length) scheduleSync()
       refresh()
     }
     const timer = setInterval(refresh, 2000)
     window.addEventListener(STORAGE_SYNCED, onSynced)
+    window.addEventListener(SPEECH_FINISHED, onSynced)
     return () => {
       clearInterval(timer)
       window.removeEventListener(STORAGE_SYNCED, onSynced)
+      window.removeEventListener(SPEECH_FINISHED, onSynced)
     }
   }, [])
 
@@ -74,7 +94,14 @@ export default function App() {
               💰 {yen(total)}
             </button>
           </div>
+          <GoalBar goal={goal} unit="題" sound={sound} onToggleSound={() => setSound(!sound)} />
         </header>
+        {celebrate && (
+          <Confetti
+            title="🎉 今日の目標達成！"
+            lines={[{ text: `🔥 ${goal.streak}日連続` }, { text: `💰 今日 +${yen(todayEarned())}`, earned: true }]}
+          />
+        )}
         <nav className="tabs">
           {TABS.map((t) => (
             <button
