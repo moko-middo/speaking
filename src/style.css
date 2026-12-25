@@ -238,3 +238,17 @@ details summary { cursor: pointer; }
 .goal-toast .earned { color: #8a5a12; background: none; padding: 0; font-size: 1rem; }
 @keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .confetti > span { display: none; } .streak.lit .flame { animation: none; } }
+
+/* 🤫 声に出せない枠 */
+.silent-slot {
+  margin: 4px 0;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: #777;
+}
+.silent-toggle {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+}

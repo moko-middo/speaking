@@ -20,6 +20,7 @@ export const EARNINGS = 'speaking.earnings'
 // 金額を変えると、これまでの記録も ensureEarnings() で新しい金額に計算し直される
 export const PRICE = {
   complete: 100, // 1題を完成させる
+  silent: 50, // 4つの枠とも声に出せずに完成させる（お手本をもらう）
   retry: 15, // 話し直し1回ごと
   retryMax: 3, // 話し直しは1題につき3回まで
   review: 50, // 復習のお題を完成させる
@@ -57,12 +58,12 @@ export function ensureEarnings(): Earning[] {
   const speeches = [...loadSpeeches()].sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   const seenTopics = new Set<string>()
   for (const s of speeches) {
-    const detail: Line[] = [{ label: '完成', amount: PRICE.complete }]
+    const detail: Line[] = [{ label: '完成', amount: s.silent ? PRICE.silent : PRICE.complete }]
     const retries = Math.min(Math.max(s.attempts - 1, 0), PRICE.retryMax)
     if (retries) detail.push({ label: `話し直し ${retries}回`, amount: retries * PRICE.retry })
     if (seenTopics.has(s.topicId)) detail.push({ label: '復習', amount: PRICE.review })
     seenTopics.add(s.topicId)
-    add(entry(`speech:${s.id}`, s.createdAt, '🎤 スピーチを完成', detail))
+    add(entry(`speech:${s.id}`, s.createdAt, s.silent ? '🤫 スピーチを完成（声に出さずに）' : '🎤 スピーチを完成', detail))
   }
 
   // カードが育った

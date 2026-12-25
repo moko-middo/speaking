@@ -4,12 +4,12 @@ import { markChanges } from '../lib/diff'
 import { RANKS } from '../lib/ranks'
 import type { RankUp } from '../lib/records'
 import { PRICE, yen } from '../lib/earnings'
-import { SLOTS, slotLabel, type Kind } from '../lib/topics'
+import { SLOTS, slotLabel, type Kind, type Slot } from '../lib/topics'
 
-type Props = { advice: Advice; drafts: Drafts; kind: Kind; streaming?: boolean; rankUps?: RankUp[] }
+type Props = { advice: Advice; drafts: Drafts; kind: Kind; streaming?: boolean; rankUps?: RankUp[]; silent?: Slot[] }
 
 // 自分の答え → 少しだけ直したもの（直した単語に印）、そのあとに3種類のアドバイス
-export default function AdviceView({ advice, drafts, kind, streaming, rankUps }: Props) {
+export default function AdviceView({ advice, drafts, kind, streaming, rankUps, silent = [] }: Props) {
   const slots = SLOTS.filter((s) => advice.revised[s]?.trim())
   const nothingYet = !advice.improved_en && slots.length === 0 && advice.tips.length === 0
 
@@ -44,21 +44,30 @@ export default function AdviceView({ advice, drafts, kind, streaming, rankUps }:
 
       {slots.length > 0 && (
         <section className="advice-box">
-          <h3>✏️ あなたの答えを少しだけ直すと</h3>
+          <h3>{slots.every((s) => silent.includes(s)) ? '🎧 お手本' : '✏️ あなたの答えを少しだけ直すと'}</h3>
           <p className="legend">
             <mark>色のついた語</mark>が直したところです
           </p>
           {slots.map((s) => (
             <div key={s} className="revised">
               <h4>{slotLabel(kind, s)}</h4>
-              <p className="mine">{drafts[s]}</p>
-              <p className="en">
-                {markChanges(drafts[s], advice.revised[s]).map((p, i) => (
-                  <span key={i}>
-                    {p.changed ? <mark>{p.text}</mark> : p.text}{' '}
-                  </span>
-                ))}
-              </p>
+              {silent.includes(s) ? (
+                <>
+                  <p className="mine">🤫 頭の中で話しました。🎧 お手本：</p>
+                  <p className="en">{advice.revised[s]}</p>
+                </>
+              ) : (
+                <>
+                  <p className="mine">{drafts[s]}</p>
+                  <p className="en">
+                    {markChanges(drafts[s], advice.revised[s]).map((p, i) => (
+                      <span key={i}>
+                        {p.changed ? <mark>{p.text}</mark> : p.text}{' '}
+                      </span>
+                    ))}
+                  </p>
+                </>
+              )}
             </div>
           ))}
         </section>

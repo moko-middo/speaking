@@ -32,13 +32,14 @@ export type Advice = {
   incomplete?: boolean // 返事が途中で止まった
 }
 
-export type Attempt = { drafts: Drafts; advice: Advice; rankUps?: RankUp[] }
+/** silent：声に出せず、頭の中で話した部分（その部分はお手本をもらう） */
+export type Attempt = { drafts: Drafts; advice: Advice; rankUps?: RankUp[]; silent?: Slot[] }
 
 // 判定してもらうカード（Geminiには短い番号 k1, k2… で見せる）
 export type CardRef = { id: string; expression: string }
 
-function showDrafts(d: Drafts) {
-  return SLOTS.map((s) => `[${s}] ${d[s].trim() || '(empty)'}`).join('\n')
+function showDrafts(d: Drafts, silent: Slot[] = []) {
+  return SLOTS.map((s) => `[${s}] ${silent.includes(s) ? '(SILENT: answered in their head, no text)' : d[s].trim() || '(empty)'}`).join('\n')
 }
 
 // 型ごとの、話し方の型と、直すときに見るところ
@@ -71,7 +72,7 @@ const TIP_GUIDE: Record<TipKind, string> = {
 
 const TIP_FIELDS = ['expression', 'meaning_ja', 'why_en', 'why_ja', 'example_en', 'example_ja'] as const
 
-function buildPrompt(topic: Topic, drafts: Drafts, history: Attempt[], cards: CardRef[]) {
+function buildPrompt(topic: Topic, drafts: Drafts, history: Attempt[], cards: CardRef[], silent: Slot[] = []) {
   const prev = history[history.length - 1]
   const givenTips = history.flatMap((a) => a.advice.tips.map((t) => t.expression))
   const kind = tipKindFor(history.length)
@@ -94,8 +95,8 @@ ${KIND_GUIDE[topic.kind]}
 The answer has 4 parts: ${SLOTS.map((s) => `${s} = ${SLOT_EN[topic.kind][s]}`).join(', ')}.
 
 # The learner's answer (attempt ${history.length + 1})
-${showDrafts(drafts)}
-${prev ? `\n# The learner's previous attempt\n${showDrafts(prev.drafts)}\n` : ''}
+${showDrafts(drafts, silent)}
+${prev ? `\n# The learner's previous attempt\n${showDrafts(prev.drafts, prev.silent)}\n` : ''}
 ${cards.length ? `\n# Expressions the learner is practicing (from earlier lessons)\n${cards.map((c, i) => `k${i + 1}: ${c.expression}`).join('\n')}\n` : ''}
 # What to write
 ${cards.length ? `0. USED: which practicing expressions did the learner use naturally in THEIR OWN answer above?
@@ -109,12 +110,15 @@ B. REVISED: for each part, the learner's OWN answer, only lightly corrected.
    - Fix grammar mistakes and clearly unnatural phrases. Turn Japanese parts into simple, natural English.
    - Small changes that make it work better in the ${topic.kind.toUpperCase()} style above are OK.
    - Do NOT write a perfect model answer. Do NOT add new ideas or fancy words.
-   - Skip a part if the learner left it empty.
+   - Skip a part if the learner left it empty.${silent.length ? `
+   - Parts marked SILENT (${silent.join(', ')}): the learner could not speak aloud and answered in their head.
+     For these parts ONLY, write a MODEL answer instead: 2-4 easy, natural spoken sentences at the learner's level,
+     in the ${topic.kind.toUpperCase()} style, fitting the situation and the learner's other parts. Talk at some length.` : ''}
 C. TIPS: give 2 or 3 tips, ALL of the kind "${kind}". Each tip must be only ONE small step above the learner's
    current level: short, common, easy to say out loud. No rare or formal words.
    ${TIP_GUIDE[kind]}
    ${givenTips.length ? `Do not repeat these already given: ${givenTips.join(' / ')}` : ''}
-   For each tip: meaning_ja = meaning in Japanese. why_en = why it helps, 1-2 easy English sentences (CEFR B1).
+   ${silent.length === SLOTS.length ? 'All parts are SILENT: base the tips on your model answer instead.\n   ' : ''}For each tip: meaning_ja = meaning in Japanese. why_en = why it helps, 1-2 easy English sentences (CEFR B1).
    why_ja = natural Japanese translation of why_en. example_en = one sentence using it for this task,
    based on the learner's idea. example_ja = its Japanese translation.
 
@@ -181,8 +185,9 @@ export async function getAdvice(
   history: Attempt[],
   cards: CardRef[],
   onText: (soFar: string) => void,
+  silent: Slot[] = [],
 ): Promise<Advice> {
-  const text = await callGemini(buildPrompt(topic, drafts, history, cards), {
+  const text = await callGemini(buildPrompt(topic, drafts, history, cards, silent), {
     onText,
     complete: (t) => /^@@END/m.test(t),
   })

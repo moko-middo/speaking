@@ -12,6 +12,7 @@ export type Speech = {
   attempts: number
   text: Drafts // 完成版（最後のアドバイスで少し直したもの）
   original: Drafts // 最後に自分で話したもの
+  silent?: boolean // 4つの枠とも声に出せず、頭の中で話した（お手本をもらった）
 }
 
 export type Card = Tip & {
@@ -33,10 +34,10 @@ export const loadCards = () => load<Card[]>(CARDS, [])
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 
-export function finishSpeech(topicId: string, attempts: number, text: Drafts, original: Drafts, tips: Tip[]): string {
+export function finishSpeech(topicId: string, attempts: number, text: Drafts, original: Drafts, tips: Tip[], silent = false): string {
   const now = new Date().toISOString()
   const id = newId()
-  save(SPEECHES, [...loadSpeeches(), { id, topicId, createdAt: now, attempts, text, original }])
+  save(SPEECHES, [...loadSpeeches(), { id, topicId, createdAt: now, attempts, text, original, ...(silent ? { silent } : {}) }])
   const cards = loadCards()
   const known = new Set(cards.map((c) => c.expression.toLowerCase()))
   for (const t of tips) {

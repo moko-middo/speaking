@@ -25,11 +25,12 @@ const DRILL = 'speaking.drill' // 最後に選んだ型
 type Phase = 'writing' | 'advice' | 'done'
 // review：復習で出てきたお題のとき（何回目の復習か、前回のスピーチ）
 type ReviewInfo = { stage: number; previousId: string }
-type State = { topic: Topic; drafts: Drafts; history: Attempt[]; phase: Phase; review?: ReviewInfo }
-type Saved = { topicId: string; drafts: Drafts; history?: Attempt[]; phase?: Phase; review?: ReviewInfo }
+// silent：声に出せず、頭の中で話した枠
+type State = { topic: Topic; drafts: Drafts; history: Attempt[]; phase: Phase; review?: ReviewInfo; silent?: Slot[] }
+type Saved = { topicId: string; drafts: Drafts; history?: Attempt[]; phase?: Phase; review?: ReviewInfo; silent?: Slot[] }
 
 // 送信中の返事。届いた文字（raw）を、shown の文字数まで少しずつ見せる
-type Pending = { drafts: Drafts; cards: CardRef[]; raw: string; shown: number; final?: Advice; error?: string }
+type Pending = { drafts: Drafts; silent: Slot[]; cards: CardRef[]; raw: string; shown: number; final?: Advice; error?: string }
 
 const fresh = (kind: Kind, excludeId?: string): State => ({
   topic: newTopic(kind, excludeId), drafts: EMPTY, history: [], phase: 'writing',
@@ -40,7 +41,7 @@ function initial(): State {
   const topic = s && findTopic(s.topicId)
   if (!s || !topic || s.phase === 'done') return fresh(topic?.kind ?? load<Kind>(DRILL, 'argue'), s?.topicId)
   return {
-    topic, drafts: { ...EMPTY, ...s.drafts }, history: s.history ?? [], phase: s.phase ?? 'writing', review: s.review,
+    topic, drafts: { ...EMPTY, ...s.drafts }, history: s.history ?? [], phase: s.phase ?? 'writing', review: s.review, silent: s.silent,
   }
 }
 
@@ -49,6 +50,7 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
   const [pending, setPending] = useState<Pending | null>(null)
   const [earned, setEarned] = useState<Earning | null>(null) // 完成でかせいだ分（完成の画面に出す）
   const { topic, drafts, history, phase, review } = state
+  const silent = state.silent ?? []
   const kind = topic.kind
   const [writingOwn, setWritingOwn] = useState(false) // 自分でお題を決めているところ
   const [own, setOwn] = useState('')
@@ -56,9 +58,9 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
   const last = history[history.length - 1]
 
   useEffect(() => {
-    save<Saved>(KEY, { topicId: topic.id, drafts, history, phase, review })
+    save<Saved>(KEY, { topicId: topic.id, drafts, history, phase, review, silent: state.silent })
     save<Kind>(DRILL, topic.kind)
-  }, [topic.id, topic.kind, drafts, history, phase, review])
+  }, [topic.id, topic.kind, drafts, history, phase, review, state.silent])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -76,10 +78,10 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
       return () => cancelAnimationFrame(id)
     }
     if (pending.final) {
-      const { drafts: d, final } = pending
+      const { drafts: d, silent: q, final } = pending
       const rankUps = rankUp(topic.id, final.used ?? [])
       if (rankUps.length) ensureEarnings()
-      setState((s) => ({ ...s, history: [...s.history, { drafts: d, advice: final, rankUps }], phase: 'advice' }))
+      setState((s) => ({ ...s, history: [...s.history, { drafts: d, advice: final, rankUps, ...(q.length ? { silent: q } : {}) }], phase: 'advice' }))
       setPending(null)
     }
   }, [pending, topic.id])
@@ -87,7 +89,7 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
   // 復習の日が来ているお題（まだ何も始めていないときだけ案内する）
   const reviews = useMemo(() => (phase === 'writing' ? dueReviews() : []), [phase, topic.id])
   const nextReview = reviews.find((r) => r.topic.id !== topic.id)
-  const started = history.length > 0 || SLOTS.some((s) => drafts[s].trim())
+  const started = history.length > 0 || SLOTS.some((s) => drafts[s].trim()) || silent.length > 0
   const previous: Speech | undefined = useMemo(
     () => (review ? loadSpeeches().find((s) => s.id === review.previousId) : undefined),
     [review],
@@ -95,6 +97,13 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
 
   const setDraft = (slot: Slot, text: string) =>
     setState((s) => ({ ...s, drafts: { ...s.drafts, [slot]: text } }))
+
+  // 🤫 声に出せない：頭の中で話した枠にする（もう一度押すと戻す）
+  const toggleSilent = (slot: Slot) =>
+    setState((s) => {
+      const cur = s.silent ?? []
+      return { ...s, silent: cur.includes(slot) ? cur.filter((x) => x !== slot) : [...cur, slot] }
+    })
 
   const addHint = (slot: Slot, hint: string) => {
     const cur = drafts[slot]
@@ -136,13 +145,16 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
     })
   }
 
-  const send = async (sent: Drafts = drafts, hist: Attempt[] = history) => {
+  const send = async (sent: Drafts = drafts, hist: Attempt[] = history, quiet: Slot[] = silent) => {
     const cards = growingCardsFor(topic.id).map((c) => ({ id: c.id, expression: c.expression }))
-    setPending({ drafts: sent, cards, raw: '', shown: 0 })
+    // 頭の中で話した枠は、書いてあっても送らない
+    const d = { ...sent }
+    for (const q of quiet) d[q] = ''
+    setPending({ drafts: d, silent: quiet, cards, raw: '', shown: 0 })
     try {
-      const final = await getAdvice(topic, sent, hist, cards, (soFar) =>
+      const final = await getAdvice(topic, d, hist, cards, (soFar) =>
         setPending((p) => p && { ...p, raw: soFar }),
-      )
+      quiet)
       setPending((p) => p && { ...p, final })
     } catch (e) {
       setPending((p) => p && { ...p, error: e instanceof Error ? e.message : String(e) })
@@ -153,18 +165,19 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
   const resend = () => {
     const hist = history.slice(0, -1)
     setState((s) => ({ ...s, history: hist }))
-    void send(last.drafts, hist)
+    void send(last.drafts, hist, last.silent ?? [])
   }
 
-  const again = () => setState((s) => ({ ...s, drafts: EMPTY, phase: 'writing' }))
+  const again = () => setState((s) => ({ ...s, drafts: EMPTY, phase: 'writing', silent: [] }))
 
   const finish = () => {
-    const id = finishSpeech(topic.id, history.length, last.advice.revised, last.drafts, history.flatMap((a) => a.advice.tips))
+    const allSilent = SLOTS.every((s) => last.silent?.includes(s))
+    const id = finishSpeech(topic.id, history.length, last.advice.revised, last.drafts, history.flatMap((a) => a.advice.tips), allSilent)
     setEarned(ensureEarnings().find((e) => e.id === `speech:${id}`) ?? null)
     setState((s) => ({ ...s, phase: 'done' }))
   }
 
-  const hasText = SLOTS.some((s) => drafts[s].trim())
+  const hasText = SLOTS.some((s) => drafts[s].trim() && !silent.includes(s)) || silent.length > 0
 
   if (phase === 'done') {
     const ups = history.flatMap((a) => a.rankUps ?? [])
@@ -276,6 +289,7 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
           <AdviceView
             advice={parseAdvice(pending.raw.slice(0, pending.shown), pending.cards)}
             drafts={pending.drafts}
+            silent={pending.silent}
             kind={kind}
             streaming={!pending.error}
           />
@@ -293,7 +307,7 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
 
       {!pending && phase === 'advice' && last && (
         <>
-          <AdviceView advice={last.advice} drafts={last.drafts} kind={kind} rankUps={last.rankUps} />
+          <AdviceView advice={last.advice} drafts={last.drafts} silent={last.silent} kind={kind} rankUps={last.rankUps} />
           {last.advice.incomplete && (
             <button className="primary wide" onClick={resend}>🔄 同じ内容で送り直す</button>
           )}
@@ -321,7 +335,7 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
           {last && (
             <details className="prev">
               <summary>前回のアドバイスを見る</summary>
-              <AdviceView advice={last.advice} drafts={last.drafts} kind={kind} />
+              <AdviceView advice={last.advice} drafts={last.drafts} silent={last.silent} kind={kind} />
             </details>
           )}
           {banned.length > 0 && (
@@ -342,12 +356,19 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
                   </button>
                 ))}
               </div>
-              <textarea
-                rows={3}
-                value={drafts[slot]}
-                onChange={(e) => setDraft(slot, e.target.value)}
-                placeholder="キーボードのマイクで話してください。日本語が混ざってもOKです"
-              />
+              {silent.includes(slot) ? (
+                <p className="silent-slot">🤫 頭の中で話しました（この枠はお手本をもらいます）</p>
+              ) : (
+                <textarea
+                  rows={3}
+                  value={drafts[slot]}
+                  onChange={(e) => setDraft(slot, e.target.value)}
+                  placeholder="キーボードのマイクで話してください。日本語が混ざってもOKです"
+                />
+              )}
+              <button className="link silent-toggle" onClick={() => toggleSilent(slot)}>
+                {silent.includes(slot) ? '↩︎ やっぱり声で話す' : '🤫 声に出せない（頭の中で話す）'}
+              </button>
               {bannedIn(drafts[slot], banned).map((b) => (
                 <p key={b.id} className="banned-warn">
                   🚫 「{b.word}」が入っています
@@ -357,7 +378,10 @@ export default function Practice({ onGuide, onExpressions }: { onGuide: () => vo
             </section>
           ))}
           <button className="primary" disabled={!hasText} onClick={() => void send()}>
-            送信してアドバイスをもらう
+            {silent.length === SLOTS.length ? 'お手本とアドバイスをもらう' : '送信してアドバイスをもらう'}
+          </button>
+          <button className="link" onClick={() => setState((s) => ({ ...s, silent: s.silent?.length === SLOTS.length ? [] : [...SLOTS] }))}>
+            {silent.length === SLOTS.length ? '↩︎ 全部声で話す' : '🤫 全部声に出せない（4つとも頭の中で話す）'}
           </button>
         </>
       )}
