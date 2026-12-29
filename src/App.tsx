@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { STORAGE_SYNCED, scheduleSync, syncNow } from './lib/sync'
 import { ensureEarnings, totalEarned, yen } from './lib/earnings'
+import { WeekBar } from './components/WeekBar'
+import { conversationDays, spokenThisWeek } from './lib/week'
 import EarningsPage from './components/EarningsPage'
 import GuidePage from './components/GuidePage'
 import { useSyncConfig } from './components/SyncSettings'
@@ -95,6 +97,12 @@ export default function App() {
             </button>
           </div>
           <GoalBar goal={goal} unit="題" sound={sound} onToggleSound={() => setSound(!sound)} />
+          <WeekBar
+            days={spokenThisWeek([
+              ...loadSpeeches().filter((s) => !s.silent).map((s) => dayOf(new Date(s.createdAt))),
+              ...conversationDays(),
+            ])}
+          />
         </header>
         {celebrate && (
           <Confetti

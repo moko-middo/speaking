@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { WEEK_BONUS, WEEK_DAYS } from '../lib/week'
 import { PRICE, byDay, loadEarnings, yen } from '../lib/earnings'
 
 const md = (date: string) => {
@@ -36,10 +37,11 @@ export default function EarningsPage({ onBack }: { onBack: () => void }) {
       <details className="prev">
         <summary>お金のもらい方</summary>
         <ul className="small">
-          <li>1題完成させる：{yen(PRICE.complete)}</li>
+          <li>1題完成させる：{yen(PRICE.complete)}（4つの枠とも声なしなら {yen(PRICE.silent)}）</li>
           <li>話し直し1回ごと：+{yen(PRICE.retry)}（1題につき{PRICE.retryMax}回まで）</li>
           <li>復習のお題を完成させる：+{yen(PRICE.review)}</li>
           <li>表現カードが育つ：🍑 {yen(PRICE.rankUp[1])}・🌼 {yen(PRICE.rankUp[2])}・🪻 {yen(PRICE.rankUp[3])}</li>
+          <li>月〜日の間に{WEEK_DAYS}日、声に出して話す：+{yen(WEEK_BONUS)}（英会話と合わせて数え、お財布アプリに入ります）</li>
         </ul>
       </details>
     </div>
