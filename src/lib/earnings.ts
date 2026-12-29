@@ -5,6 +5,7 @@
  *   { id, at, label, amount, detail: [{ label, amount }] }
  *   - id は記録から決まる（同じものを2回入れない）。speech:<スピーチのID> / rank:<カードのID>:<ランク>
  *   - amount は detail の合計（円）
+ *   - spoke は声で話した日（お財布アプリが「週に3日話した」ボーナスを数えるのに使う）
  *
  * 記録はスピーチ集とカードのランクから作り直せるので、ensureEarnings() で足りない分を足す。
  * これまでに完成したスピーチや、育ったカードの分も、さかのぼって入る。
@@ -16,19 +17,19 @@ import { load, save } from './storage'
 
 export const EARNINGS = 'speaking.earnings'
 
-// 2026-12-09 に半分にした（英作文ドリルと合わせて、たまるのが早すぎたため）。
+// 2026-12-30 に上げた（話す練習がいちばんかせげるように。聞き取りドリルは下げた）。
 // 金額を変えると、これまでの記録も ensureEarnings() で新しい金額に計算し直される
 export const PRICE = {
-  complete: 100, // 1題を完成させる
-  silent: 50, // 4つの枠とも声に出せずに完成させる（お手本をもらう）
-  retry: 15, // 話し直し1回ごと
+  complete: 500, // 1題を完成させる
+  silent: 150, // 4つの枠とも声に出せずに完成させる（お手本をもらう）
+  retry: 50, // 話し直し1回ごと
   retryMax: 3, // 話し直しは1題につき3回まで
-  review: 50, // 復習のお題を完成させる
+  review: 200, // 復習のお題を完成させる
   rankUp: [0, 15, 25, 50], // 🍑 / 🌼 / 🪻 になったとき
 }
 
 export type Line = { label: string; amount: number }
-export type Earning = { id: string; at: string; label: string; amount: number; detail: Line[] }
+export type Earning = { id: string; at: string; label: string; amount: number; detail: Line[]; spoke?: string[] }
 
 export const loadEarnings = () => load<Earning[]>(EARNINGS, [])
 export const totalEarned = () => loadEarnings().reduce((s, e) => s + e.amount, 0)
@@ -47,8 +48,8 @@ export function ensureEarnings(): Earning[] {
     if (!old) {
       byId.set(e.id, e)
       added.push(e)
-    } else if (JSON.stringify(old.detail) !== JSON.stringify(e.detail)) {
-      const fixed = { ...e, at: old.at } // いつかせいだかは、そのまま
+    } else if (JSON.stringify(old.detail) !== JSON.stringify(e.detail) || (e.spoke && !old.spoke)) {
+      const fixed = { ...e, at: old.at, ...(old.spoke ? { spoke: old.spoke } : {}) } // いつかせいだか・話した日は、そのまま
       byId.set(e.id, fixed)
       added.push(fixed)
     }
@@ -63,7 +64,8 @@ export function ensureEarnings(): Earning[] {
     if (retries) detail.push({ label: `話し直し ${retries}回`, amount: retries * PRICE.retry })
     if (seenTopics.has(s.topicId)) detail.push({ label: '復習', amount: PRICE.review })
     seenTopics.add(s.topicId)
-    add(entry(`speech:${s.id}`, s.createdAt, s.silent ? '🤫 スピーチを完成（声に出さずに）' : '🎤 スピーチを完成', detail))
+    const e = entry(`speech:${s.id}`, s.createdAt, s.silent ? '🤫 スピーチを完成（声に出さずに）' : '🎤 スピーチを完成', detail)
+    add(s.silent ? e : { ...e, spoke: [localDate(s.createdAt)] })
   }
 
   // カードが育った
