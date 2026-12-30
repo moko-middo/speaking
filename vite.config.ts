@@ -11,8 +11,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'スピーキング練習',
-        short_name: 'speaking',
+        name: '英独話ドリル',
+        short_name: '英独話',
         description: '1つの話題を長く話せるようになる練習アプリ',
         theme_color: '#2f6f5e',
         background_color: '#fbf8f1',
@@ -20,7 +20,9 @@ export default defineConfig({
         start_url: base,
         scope: base,
         icons: [
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: 'icon-app-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-app-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
     }),

@@ -90,7 +90,7 @@ export default function App() {
         <header className="header">
           <div className="header-row">
             <h1>
-              スピーキング<span>練習</span>
+              英独話<span>ドリル</span>
             </h1>
             <button className="balance-chip" onClick={() => setShowEarnings(true)} aria-label="かせいだお金">
               💰 {yen(total)}

@@ -17,7 +17,7 @@ import { load, save } from './storage'
 
 export const EARNINGS = 'speaking.earnings'
 
-// 2026-12-30 に上げた（話す練習がいちばんかせげるように。聞き取りドリルは下げた）。
+// 2026-12-30 に上げた（話す練習がいちばんかせげるように。英聴解ドリルは下げた）。
 // 金額を変えると、これまでの記録も ensureEarnings() で新しい金額に計算し直される
 export const PRICE = {
   complete: 500, // 1題を完成させる
